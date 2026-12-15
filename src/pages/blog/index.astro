@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { getStaticRepoBlogPosts } from '../../lib/content-loader';
+import { loadBuildPortfolioData, mergeHybridBlogPosts } from '../../lib/blog-hybrid';
+import { renderBlogPostEntries, renderBlogTopicChips } from '../../lib/render';
+import { safeJsonLd } from '../../lib/sanitize';
+
+const data = await loadBuildPortfolioData();
+const repoPosts = await getStaticRepoBlogPosts(false);
+const staticSlugs = repoPosts.map((p) => p.slug);
+const posts = mergeHybridBlogPosts(repoPosts, data.blog, { includeDrafts: false });
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `${data.identity.name} — Engineering Blog`,
+  description: 'Field notes on Kubernetes, Jenkins CI/CD pipelines, automation tooling, and observability.',
+  url: 'https://thanhquan.dev/blog/',
+  author: {
+    '@type': 'Person',
+    name: data.identity.name,
+  },
+};
+---
+
+<BaseLayout
+  title={`Blog — ${data.identity.name}`}
+  description="Field notes on Kubernetes, Jenkins CI/CD pipelines, automation tools, and infrastructure observability. Each post is a container in the yard, painted by topic."
+  canonicalPath="/blog/"
+  jsonLd={jsonLd}
+>
+  <SiteHeader currentPath="/blog" brandName="Thanh Quân" />
+
+  <main id="main-content">
+    <section class="blog-hero">
+      <h1 class="stencil blog-h1">Blog</h1>
+      <p class="blog-lead">
+        Field notes on Kubernetes, Jenkins pipelines, and the small tools I build to eliminate manual work. Each post is a container in the yard, painted by topic.
+      </p>
+      <div
+        role="group"
+        aria-label="Filter by topic"
+        class="blog-topics"
+        id="blog-topic-chips"
+        set:html={renderBlogTopicChips(posts, 'all')}
+      ></div>
+    </section>
+
+    <section class="blog-main-sec">
+      <div class="blog-toolbar">
+        <span id="blog-count" class="text-muted">
+          {posts.length} {posts.length === 1 ? 'article' : 'articles'}
+        </span>
+        <div class="seg" role="group" aria-label="View mode">
+          <button type="button" id="view-list-btn" class="on" aria-pressed="true">List</button>
+          <button type="button" id="view-grid-btn" class="" aria-pressed="false">Grid</button>
+        </div>
+      </div>
+
+      <div id="blog-list-mount" set:html={renderBlogPostEntries(posts, 'list', new Set(staticSlugs))}></div>
+    </section>
+  </main>
+
+  <SiteFooter variant="compact" identity={data.identity} />
+</BaseLayout>
+
+<script type="application/json" id="blog-index-bootstrap" set:html={safeJsonLd({ repoPosts, staticSlugs, posts })} />
+
+<script>
+  import { loadLiveData } from '../../lib/store';
+  import { mergeHybridBlogPosts, resolveTopicMeta } from '../../lib/blog-hybrid';
+  import { renderBlogPostEntries, renderBlogTopicChips } from '../../lib/render';
+  import type { BlogPostItem } from '../../data/portfolio';
+
+  const bootstrap = (() => {
+    try {
+      return JSON.parse(document.getElementById('blog-index-bootstrap')?.textContent || '{}') as {
+        repoPosts?: BlogPostItem[];
+        staticSlugs?: string[];
+        posts?: BlogPostItem[];
+      };
+    } catch {
+      return {};
+    }
+  })();
+
+  const chipsEl = document.getElementById('blog-topic-chips');
+  const countEl = document.getElementById('blog-count');
+  const mountEl = document.getElementById('blog-list-mount');
+  const listBtn = document.getElementById('view-list-btn');
+  const gridBtn = document.getElementById('view-grid-btn');
+
+  let allPosts: BlogPostItem[] = bootstrap.posts || [];
+  const staticSet = new Set<string>(bootstrap.staticSlugs || []);
+  const initialRepoPosts: BlogPostItem[] = bootstrap.repoPosts || [];
+  let activeTopic = 'all';
+  let activeView: 'list' | 'grid' = 'list';
+
+  function renderBlogPage() {
+    const shown = allPosts.filter((p) => {
+      if (activeTopic === 'all') return true;
+      return resolveTopicMeta(p.category).id === activeTopic;
+    });
+
+    if (chipsEl) chipsEl.innerHTML = renderBlogTopicChips(allPosts, activeTopic);
+    if (countEl) countEl.textContent = `${shown.length} ${shown.length === 1 ? 'article' : 'articles'}`;
+    if (mountEl) mountEl.innerHTML = renderBlogPostEntries(shown, activeView, staticSet);
+
+    if (listBtn && gridBtn) {
+      listBtn.classList.toggle('on', activeView === 'list');
+      listBtn.setAttribute('aria-pressed', activeView === 'list' ? 'true' : 'false');
+      gridBtn.classList.toggle('on', activeView === 'grid');
+      gridBtn.setAttribute('aria-pressed', activeView === 'grid' ? 'true' : 'false');
+    }
+  }
+
+  chipsEl?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-topic]');
+    if (!btn) return;
+    activeTopic = btn.dataset.topic || 'all';
+    renderBlogPage();
+  });
+
+  listBtn?.addEventListener('click', () => {
+    activeView = 'list';
+    renderBlogPage();
+  });
+
+  gridBtn?.addEventListener('click', () => {
+    activeView = 'grid';
+    renderBlogPage();
+  });
+
+  loadLiveData().then((data) => {
+    const source = (window as any).__PORTFOLIO_SOURCE__;
+    if (source === 'supabase' || source === 'local-draft') {
+      allPosts = mergeHybridBlogPosts(initialRepoPosts, data.blog, { includeDrafts: false });
+      renderBlogPage();
+    }
+  });
+</script>

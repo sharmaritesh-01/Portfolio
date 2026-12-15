@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /portfolio/admin
+Disallow: /portfolio/blog/view
+Sitemap: https://sharmaritesh-01.github.io/portfolio/sitemap-index.xml

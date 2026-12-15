@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { portfolioData } from '../../data/portfolio';
+---
+
+<BaseLayout
+  title="Article Viewer — Blog | thanhquan.dev"
+  description="Live article viewer for newly published engineering notes."
+  canonicalPath="/blog/"
+  noindex={true}
+>
+  <div class="page3p" id="post-view-root">
+    <div class="voyagebar" aria-hidden="true">
+      <span class="portlbl" style="left: 16px">Departure</span>
+      <span class="portlbl" style="right: 16px">Docked</span>
+      <span class="done"></span>
+      <span class="boat">
+        <span class="bc"></span>
+        <span class="bb"></span>
+        <span class="bh"></span>
+      </span>
+    </div>
+
+    <SiteHeader currentPath="/blog" brandName="Thanh Quân" compactTopOffset={true} />
+
+    <main id="main-content">
+      <article class="post-article">
+        <a href="/blog/" class="post-back">← Back to container yard, all posts</a>
+
+        <div id="view-not-found" class="card cb" hidden>
+          <h2 class="stencil" style="margin: 0 0 8px; font-size: 36px">Container not found</h2>
+          <p class="text-muted" style="margin: 0 0 16px">
+            This post is either still a draft or has been removed from the yard.
+          </p>
+          <a href="/blog/" class="btn btn-ink">Return to blog yard</a>
+        </div>
+
+        <div id="view-article-shell">
+          <div class="bol">
+            <div class="bol-top-stripe" aria-hidden="true"></div>
+            <div class="bol-head">
+              <span class="bol-eyebrow">Article Bill of Lading</span>
+              <h1 class="stencil bol-h1" id="view-title">Loading container manifest…</h1>
+              <p class="bol-desc" id="view-desc"></p>
+              <div id="view-cover-wrap"></div>
+            </div>
+            <dl>
+              <div class="f">
+                <dt>Container ID</dt>
+                <dd id="view-code">—</dd>
+              </div>
+              <div class="f">
+                <dt>Cargo</dt>
+                <dd id="view-topic" style="display: flex; align-items: center; gap: 8px">—</dd>
+              </div>
+              <div class="f">
+                <dt>Docked</dt>
+                <dd id="view-date">—</dd>
+              </div>
+              <div class="f">
+                <dt>Read time</dt>
+                <dd id="view-read">—</dd>
+              </div>
+              <div class="f">
+                <dt>Sender</dt>
+                <dd id="view-author">{portfolioData.identity.name}</dd>
+              </div>
+            </dl>
+            <div class="bol-stamp" aria-hidden="true">Cleared</div>
+          </div>
+
+          <div id="view-repo-wrap" style="margin-top: 24px"></div>
+          <div class="prose" id="view-prose" style="margin-top: 24px"></div>
+
+          <div class="arrive" style="margin-top: 32px">
+            <div class="arrive-avatar" id="view-arrive-avatar">TQ</div>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span class="arrive-kicker">
+                Docked — thanks for reading to the end
+              </span>
+              <span style="font-weight: 700" id="view-arrive-name">{portfolioData.identity.name}</span>
+              <span class="arrive-role" id="view-arrive-role">
+                {portfolioData.identity.role}, writing about Kubernetes, Jenkins, and automation.
+              </span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <SiteFooter variant="compact" identity={portfolioData.identity} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { generateIsoContainerCode, getAvatarImageStyle, getImageFrameStyle, resolveAvatarUrl, type BlogPostItem, type PortfolioData } from '../../data/portfolio';
+  import { formatDisplayDate } from '../../lib/date-range';
+  import { formatReadingTimeLabel, mergeHybridBlogPosts, resolveTopicMeta } from '../../lib/blog-hybrid';
+  import { renderMarkdown } from '../../lib/markdown';
+  import { esc, safeHref, safeMediaSrc } from '../../lib/sanitize';
+  import { loadLiveData } from '../../lib/store';
+
+  const root = document.getElementById('post-view-root');
+  function updateVoyageBar() {
+    if (!root) return;
+    const sy = window.scrollY || document.documentElement.scrollTop || 0;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    root.style.setProperty('--sp', String(Math.min(1, sy / max)));
+  }
+  window.addEventListener('scroll', updateVoyageBar, { passive: true });
+  window.addEventListener('resize', updateVoyageBar, { passive: true });
+  updateVoyageBar();
+
+  const slug = new URLSearchParams(window.location.search).get('slug') || '';
+
+  function renderPostView(data: PortfolioData) {
+    const merged = mergeHybridBlogPosts([], data.blog, { includeDrafts: false });
+    const post = merged.find((p: BlogPostItem) => p.slug === slug);
+
+    const notFound = document.getElementById('view-not-found');
+    const shell = document.getElementById('view-article-shell');
+    if (!post) {
+      if (notFound) notFound.hidden = false;
+      if (shell) shell.hidden = true;
+      return;
+    }
+
+    if (notFound) notFound.hidden = true;
+    if (shell) shell.hidden = false;
+
+    document.title = `${post.title} — Blog`;
+    const topic = resolveTopicMeta(post.category);
+    const code = post.containerCode || generateIsoContainerCode('TQBU', post.slug);
+
+    const setText = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setText('view-title', post.title);
+    setText('view-desc', post.description);
+    setText('view-code', code);
+    setText('view-date', formatDisplayDate(post.pubDate));
+    setText('view-read', formatReadingTimeLabel(post.content));
+    setText('view-author', data.identity.name);
+    setText('view-arrive-name', data.identity.name);
+    setText('view-arrive-role', `${data.identity.role}, writing about Kubernetes, Jenkins, and automation.`);
+
+    const topicEl = document.getElementById('view-topic');
+    if (topicEl) {
+      topicEl.innerHTML = `<span style="width: 12px; height: 12px; background: ${topic.color}; display: inline-block;"></span>${esc(topic.label)}`;
+    }
+
+    const coverWrap = document.getElementById('view-cover-wrap');
+    const coverSrc = safeMediaSrc(post.coverImage);
+    if (coverWrap) {
+      coverWrap.innerHTML = coverSrc
+        ? `<div class="post-cover-frame"><img src="${esc(coverSrc)}" alt="${esc(post.title)}" style="${esc(getImageFrameStyle(post.coverFrame, 'cover'))}" /></div>`
+        : '';
+    }
+
+    const repoWrap = document.getElementById('view-repo-wrap');
+    const repoHref = safeHref(post.projectRepo);
+    if (repoWrap) {
+      repoWrap.innerHTML = repoHref
+        ? `<a href="${esc(repoHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-line">View source repository ↗</a>`
+        : '';
+    }
+
+    const proseEl = document.getElementById('view-prose');
+    if (proseEl) proseEl.innerHTML = renderMarkdown(post.content);
+
+    const avatarEl = document.getElementById('view-arrive-avatar');
+    const avatarUrl = resolveAvatarUrl(data);
+    if (avatarEl && avatarUrl) {
+      avatarEl.innerHTML = `<img src="${esc(avatarUrl)}" alt="${esc(data.identity.name)} avatar" style="${esc(getAvatarImageStyle(data.identity))}" />`;
+    }
+
+    updateVoyageBar();
+  }
+
+  loadLiveData().then(renderPostView);
+</script>
