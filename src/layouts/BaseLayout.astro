@@ -20,7 +20,7 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   ogType = 'website',
-  ogImage = '/og-image.png',
+  ogImage = '/portfolio/og-image.svg',
   noindex = false,
   darkPage = false,
   publishedTime,
@@ -67,10 +67,10 @@ const robotsContent = noindex
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Icons, Manifest & RSS -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="alternate" type="application/rss+xml" title="Ritesh Sharma — Engineering Blog RSS" href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/portfolio/favicon.svg" />
+    <link rel="manifest" href="/portfolio/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Ritesh Sharma — Engineering Blog RSS" href="/portfolio/rss.xml" />
 
     <!-- Preload critical self-hosted typography -->
     <link rel="preload" as="font" type="font/woff2" href="/portfolio/fonts/archivo-latin.woff2" crossorigin />

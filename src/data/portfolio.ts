@@ -452,7 +452,7 @@ export function resolveCategoryColor(category: string, index = 0): ContainerColo
 export const defaultPortfolioData: PortfolioData = {
   identity: {
     name: 'Ritesh Sharma', role: 'DevOps Engineer', location: 'Faridabad, Haryana, India',
-    email: 's.ritesh1326@gmail.com', yearsExperience: '1 year', homePort: 'sharmaritesh-01.github.io',
+    email: 's.ritesh1326@gmail.com', yearsExperience: 'Since 2026', homePort: 'sharmaritesh-01.github.io',
     sealNumber: '28', sealText: 'AWS · CI/CD · OBSERVABILITY · AUTOMATION', shipName: 'MV RITESH SHARMA',
     heroTagline: 'DevOps Engineer managing production and QA infrastructure across four client projects and 28 servers. Focused on reliable AWS operations, Jenkins automation, containerized deployments, monitoring, and incident response.',
     bio: 'I work as a DevOps Engineer at Techybex Pvt. Ltd., supporting production and QA environments across multiple client projects. My day-to-day work includes AWS infrastructure, Linux and Windows servers, CI/CD pipelines, Docker operations, monitoring, backup and recovery, and troubleshooting production issues.\\n\\nI have built Jenkins pipelines to reduce manual deployment effort, migrated a production Neo4j database to a dedicated Docker Compose host with data validation, deployed multi-tier QA environments, and implemented monitoring with Prometheus, Grafana, Nagios and CloudWatch. I also work on AWS cost optimization, endpoint patch management, and infrastructure automation.\\n\\nI enjoy learning by building practical projects and documenting the decisions, commands, and operational steps behind them.',
@@ -527,8 +527,8 @@ export const defaultPortfolioData: PortfolioData = {
     {id:'infra-monitoring',title:'Monitoring & Reliability',color:'purple',description:'Metrics, logs, alerts and incident response.',items:[{name:'Prometheus & Grafana',role:'Metrics & Dashboards',detail:'Infrastructure metrics, dashboards and alert rules.'},{name:'Loki & CloudWatch',role:'Logs & Cloud Monitoring',detail:'Application log monitoring and AWS resource visibility.'},{name:'Nagios / NRPE',role:'Host Monitoring',detail:'Host and service checks for infrastructure operations.'}]}
   ],
   highlights:[
-    {id:'cert-saa',title:'AWS Certified Solutions Architect – Associate',kind:'Honor',org:'Amazon Web Services',year:'2026',summary:'AWS associate-level architecture certification.'},
-    {id:'cert-ccp',title:'AWS Certified Cloud Practitioner',kind:'Honor',org:'Amazon Web Services',year:'2025',summary:'AWS foundational cloud certification.'}
+    {id:'cert-saa',title:'AWS Certified Solutions Architect – Associate',kind:'Honor',org:'Amazon Web Services',year:'—',summary:'AWS associate-level architecture certification.'},
+    {id:'cert-ccp',title:'AWS Certified Cloud Practitioner',kind:'Honor',org:'Amazon Web Services',year:'—',summary:'AWS foundational cloud certification.'}
   ],
   blog:DEFAULT_BLOG_POSTS,
   recentActivity:[
@@ -538,7 +538,7 @@ export const defaultPortfolioData: PortfolioData = {
   ]
 };
 
-function parseYearFromTextfunction parseYearFromText(val?: string): string {
+function parseYearFromText(val?: string): string {
   const m = String(val ?? '').match(/((?:19|20)\d{2})/);
   return m ? m[1] : '';
 }
