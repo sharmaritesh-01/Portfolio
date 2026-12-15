@@ -1,0 +1,1442 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import TechScene from '../components/TechScene.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getStaticRepoBlogPosts } from '../lib/content-loader';
+import { loadBuildPortfolioData, mergeHybridBlogPosts } from '../lib/blog-hybrid';
+import { safeHref, safeJsonLd } from '../lib/sanitize';
+import {
+  renderCargoManifest,
+  renderCaseStudyCards,
+  renderCertificationPlate,
+  renderConveyorBelt,
+  renderCrewAvatar,
+  renderCrewSeal,
+  renderEducationTags,
+  renderExperienceCards,
+  renderHeroContainerStack,
+  renderHeroResumeCta,
+  renderHeroSocials,
+  renderHighlightsShelf,
+  renderHomeLatestPosts,
+  renderProjectCards,
+  renderShowcaseCards,
+  renderVoyageMap,
+} from '../lib/render';
+
+const data = await loadBuildPortfolioData();
+const repoPosts = await getStaticRepoBlogPosts(false);
+const staticSlugs = repoPosts.map((p) => p.slug);
+const mergedPosts = mergeHybridBlogPosts(repoPosts, data.blog, { includeDrafts: false });
+
+const { identity, skills, experience, projects, certifications, education, caseStudies, showcases, highlights } = data;
+const heroResumeHtml = renderHeroResumeCta(identity);
+const nameParts = identity.name.trim().split(/\s+/);
+const heroLine1 = nameParts.length > 2 ? nameParts[0] : '';
+const heroLine2 = nameParts.length > 2 ? nameParts.slice(1).join(' ') : identity.name;
+
+const sameAs = [identity.github?.url, identity.linkedin?.url, identity.youtube?.url].filter(Boolean);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: identity.name,
+    jobTitle: identity.role,
+    url: 'https://sharmaritesh-01.github.io/portfolio',
+    email: identity.email,
+    sameAs,
+    knowsAbout: skills.map((s) => s.name),
+    description: identity.heroTagline,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Ritesh Sharma',
+    url: 'https://sharmaritesh-01.github.io/portfolio',
+    description: identity.heroTagline,
+    author: {
+      '@type': 'Person',
+      name: identity.name,
+    },
+  },
+];
+---
+
+<BaseLayout
+  title={`${identity.name} — ${identity.role}`}
+  description={identity.heroTagline}
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <div class="page3" id="page-root" tabindex="-1">
+    <div class="progress" aria-hidden="true"></div>
+
+    <SiteHeader currentPath="/" brandName={identity.name} />
+
+    <main id="main-content">
+      <!-- HERO + CRANE CONTAINER STACK -->
+      <section class="hero-sec" id="hero-crane">
+        <div class="harbor-horizon" aria-hidden="true"><i></i><i></i>
+          <span class="quay-hoist"></span>
+          <span class="quay-truck"><b></b></span>
+        </div>
+        <div class="rail" aria-hidden="true"></div>
+        <div class="hero-crane-backdrop" aria-hidden="true">
+          <div class="hero-crane-grid"></div>
+          <div class="hero-crane-clouds">
+            <span class="hc-cloud hcc-1"></span>
+            <span class="hc-cloud hcc-2"></span>
+            <svg class="hc-bird hcb-1" viewBox="0 0 24 10" width="18" height="8" focusable="false">
+              <path d="M1 7Q6.5 1 12 6Q17.5 1 23 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <svg class="hc-bird hcb-2" viewBox="0 0 24 10" width="14" height="6" focusable="false">
+              <path d="M1 7Q6.5 1 12 6Q17.5 1 23 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="hero-crane-stars">
+            <i style="--hsx:14%;--hsy:14%;--hsd:0s"></i>
+            <i style="--hsx:36%;--hsy:10%;--hsd:1.1s"></i>
+            <i style="--hsx:55%;--hsy:18%;--hsd:0.5s"></i>
+            <i style="--hsx:77%;--hsy:12%;--hsd:1.6s"></i>
+            <i style="--hsx:88%;--hsy:24%;--hsd:0.3s"></i>
+            <i style="--hsx:65%;--hsy:34%;--hsd:1.4s"></i>
+          </div>
+          <svg class="hero-crane-gantry" viewBox="0 0 300 240" fill="none" focusable="false">
+            <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Horizontal cantilever boom & truss girder -->
+              <path d="M10 62H292M10 78H292" stroke-width="2" />
+              <path d="M10 62V78M32 62L54 78L76 62L98 78L120 62L142 78L164 62L186 78L208 62L230 78L252 62L274 78M54 62V78M98 62V78M142 62V78M186 62V78M230 62V78M274 62V78" stroke-width="1.25" />
+              <!-- Upper A-frame mast & forestay/backstay tension cables -->
+              <path d="M214 62L242 12L264 62M242 12L28 62M242 12L286 62" stroke-width="1.8" />
+              <!-- Vertical A-frame portal legs & cross bracing -->
+              <path d="M206 78L192 232M272 78L286 232" stroke-width="2.4" />
+              <path d="M220 78L208 232M258 78L270 232" stroke-width="1.4" />
+              <path d="M202 120H276M198 164H280M194 206H284" stroke-width="1.5" />
+              <path d="M202 120L280 164M276 120L198 164M198 164L284 206M280 164L194 206" stroke-width="1.15" />
+              <!-- Under-boom trolley silhouette & auxiliary hook -->
+              <rect x="136" y="78" width="28" height="10" rx="1.5" stroke-width="1.5" />
+              <path d="M150 88V122" stroke-width="1.3" />
+              <path d="M146 122C146 127 154 127 154 122" stroke-width="1.5" />
+              <!-- Base rail truck & quay plinth -->
+              <rect x="184" y="232" width="110" height="6" rx="1.5" stroke-width="1.6" />
+            </g>
+          </svg>
+        </div>
+        <div class="hero-crane-trolley" aria-hidden="true">
+          <span class="hct-bogie"></span>
+          <span class="hct-body"><i></i></span>
+        </div>
+        <div class="trolley" aria-hidden="true">
+          <span class="rope"></span>
+          <span class="hook"></span>
+        </div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1 class="stencil hero-h1" id="bind-hero-name">
+              {heroLine1 ? (
+                <>
+                  {heroLine1}{' '}
+                  <br />
+                  {heroLine2}
+                </>
+              ) : (
+                identity.name
+              )}
+            </h1>
+            <p class="hero-lead" id="bind-hero-tagline">{identity.heroTagline}</p>
+            <div class="hero-ctas">
+              <a class="btn btn-ink" href="/blog/">Read blog</a>
+              <a class="btn btn-line" href="#projects">View projects</a>
+              <span id="bind-hero-resume-slot" class="hero-resume-slot" hidden={!heroResumeHtml} set:html={heroResumeHtml} />
+            </div>
+            <p class="hero-socials" id="bind-hero-socials" set:html={renderHeroSocials(identity)}></p>
+          </div>
+
+          <div
+            class="hero-yard"
+            aria-label="Featured projects stacked like containers in a yard"
+            id="bind-hero-stack"
+            set:html={renderHeroContainerStack(projects)}
+          ></div>
+        </div>
+      </section>
+
+      <!-- CONVEYOR BELT -->
+      <div class="conveyor" aria-label="Tools and technologies I use">
+        <div class="belt" id="bind-conveyor" set:html={renderConveyorBelt(skills)}></div>
+        <div class="rollers" aria-hidden="true"></div>
+      </div>
+
+      <!-- ABOUT: CREW ID CARD & DAILY CARGO MANIFEST -->
+      <section id="about" class="yard-sec-surface">
+        <div class="about-wrap">
+          <div class="idcard-wrap rise">
+            <div class="idcard">
+              <div class="idcard-stripe" aria-hidden="true"></div>
+              <div class="idcard-photo-box" id="bind-avatar" set:html={renderCrewAvatar(data)}></div>
+              <div class="idcard-meta">
+                <span class="stencil idcard-name" id="bind-idcard-name">{identity.name}</span>
+                <dl class="idcard-dl">
+                  <dt>Role</dt>
+                  <dd id="bind-idcard-role">{identity.role}</dd>
+                  <dt>Experience</dt>
+                  <dd id="bind-idcard-years">{identity.yearsExperience}</dd>
+                  <dt>Home port</dt>
+                  <dd id="bind-idcard-port">{identity.homePort}</dd>
+                </dl>
+              </div>
+            </div>
+            <div id="bind-seal" set:html={renderCrewSeal(identity)}></div>
+          </div>
+
+          <div class="about-body">
+            <h2 class="stencil wipe yard-h2">About</h2>
+            <p class="about-bio" id="bind-bio">{identity.bio}</p>
+            <div class="manifest-stack">
+              <div class="manifest-head-row">
+                <p class="manifest-heading">Cargo loaded aboard every day</p>
+              </div>
+              <div id="bind-manifest" set:html={renderCargoManifest(skills)}></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE: SEA VOYAGE & PORT CARDS -->
+      <section id="experience">
+        <div class="yard-sec-wrap">
+          <div class="exp-head">
+            <h2 class="stencil wipe yard-h2">Experience</h2>
+            <p class="exp-sub">Career voyage. Scroll down to sail toward the current port.</p>
+          </div>
+          <div class="voyage-scroll" id="bind-voyage" set:html={renderVoyageMap(experience, identity.shipName)}></div>
+          <div class="jobcards-grid" id="bind-experience" set:html={renderExperienceCards(experience)}></div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE & PRODUCTION BLUEPRINTS -->
+      <section id="blueprints" class="yard-sec-surface" hidden={caseStudies.length === 0}>
+        <div class="yard-sec-wrap">
+          <div class="exp-head">
+            <h2 class="stencil wipe yard-h2">Shipping Blueprints</h2>
+            <p class="exp-sub">Production Kubernetes, observability, and DevSecOps architectures shipped in enterprise operations.</p>
+          </div>
+          <TechScene scene="cluster" />
+          <div class="bp-grid" id="bind-blueprints" set:html={renderCaseStudyCards(caseStudies)}></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="yard-sec-surface">
+        <div class="yard-sec-wrap">
+          <div class="projects-head">
+            <h2 class="stencil wipe yard-h2">Projects</h2>
+            <a
+              id="bind-projects-gh"
+              href={safeHref(identity.github?.url, 'https://github.com/QuanBlue')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              All on GitHub
+            </a>
+          </div>
+          <div class="projects-list" id="bind-projects" set:html={renderProjectCards(projects)}></div>
+        </div>
+      </section>
+
+      <!-- BROADCAST & MENTORING DECK -->
+      <section id="broadcast" hidden={showcases.length === 0}>
+        <div class="yard-sec-wrap">
+          <div class="projects-head">
+            <div>
+              <h2 class="stencil wipe yard-h2">Demos &amp; Mentoring</h2>
+              <p class="exp-sub">Recorded tool walkthroughs and engineering onboarding work.</p>
+            </div>
+            <a
+              id="bind-broadcast-yt"
+              href={safeHref(identity.youtube?.url, 'https://www.youtube.com/@quanblueee')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              YouTube channel
+            </a>
+          </div>
+          <div class="deck-grid" id="bind-broadcast" set:html={renderShowcaseCards(showcases)}></div>
+        </div>
+      </section>
+
+      <!-- CERTIFICATIONS PLATE, EDUCATION & OPEN-SOURCE HIGHLIGHTS -->
+      <section
+        class="yard-sec-surface"
+        id="credentials"
+        hidden={certifications.length === 0 && education.length === 0 && highlights.length === 0}
+      >
+        <div class="yard-sec-wrap">
+          <h2 class="stencil wipe yard-h2" id="bind-credentials-title">
+            {certifications.length > 0 && education.length > 0
+              ? 'Certifications & Education'
+              : certifications.length > 0
+                ? 'Certifications'
+                : 'Education'}
+          </h2>
+          <div id="bind-education-scene" hidden={education.length === 0}><TechScene scene="education" /></div>
+          <div class={`certs-edu-grid ${certifications.length === 0 ? 'edu-solo' : ''}`} id="bind-creds-grid">
+            <div
+              class="plate stamp"
+              id="bind-cert-plate"
+              hidden={certifications.length === 0}
+              set:html={renderCertificationPlate(certifications)}
+            ></div>
+            <div
+              class="edu-wrap rise"
+              id="bind-edu-tags"
+              hidden={education.length === 0}
+              set:html={renderEducationTags(education)}
+            ></div>
+          </div>
+          <div class="hl-wrap rise" id="bind-highlights-wrap" hidden={highlights.length === 0}>
+            <div class="hl-head">
+              <h3 class="hl-subhead">Open-Source Releases &amp; Honors</h3>
+              <span class="hl-count mono" id="bind-highlights-count">{highlights.length} verified</span>
+            </div>
+            <div class="hl-grid" id="bind-highlights" set:html={renderHighlightsShelf(highlights)}></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LATEST POSTS SPLIT-FLAP DEPARTURE BOARD -->
+      <section id="latest-posts">
+        <div class="yard-sec-wrap">
+          <div class="projects-head">
+            <h2 class="stencil wipe yard-h2">Latest Posts</h2>
+            <a href="/blog/">View all articles</a>
+          </div>
+          <TechScene scene="posts" />
+          <div class="board">
+            <div class="board-cols" aria-hidden="true">
+              <span>Voyage</span>
+              <span>Date</span>
+              <span>Article</span>
+              <span>Status</span>
+            </div>
+            <div id="bind-latest-posts" set:html={renderHomeLatestPosts(mergedPosts, new Set(staticSlugs))}></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <a class="back-to-top" href="#page-root" aria-label="Back to top" title="Back to top" hidden>↑</a>
+    <SiteFooter variant="home" identity={identity} />
+
+    <!-- PROJECT & EXPERIENCE DETAIL MODAL -->
+    <div id="project-modal" class="mwrap" hidden>
+      <button type="button" class="mback" id="modal-backdrop-close" aria-label="Close modal"></button>
+      <div class="mpanel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-project-title"></div>
+    </div>
+
+    <!-- IMAGE LIGHTBOX ZOOM -->
+    <div id="img-lightbox" class="lb-wrap" hidden>
+      <button type="button" class="lb-back" id="lb-backdrop" aria-label="Close zoomed image"></button>
+      <div class="lb-content" role="dialog" aria-modal="true" aria-label="Image lightbox">
+        <div class="lb-topbar">
+          <span class="lb-caption" id="lb-caption"></span>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span class="lb-counter" id="lb-counter"></span>
+            <button type="button" class="lb-close" id="lb-close" aria-label="Close zoom">Close</button>
+          </div>
+        </div>
+        <div class="lb-stage">
+          <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Previous image">‹</button>
+          <img id="lb-img" class="lb-img" src="" alt="" />
+          <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Next image">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script type="application/json" id="home-blog-bootstrap" set:html={safeJsonLd({ repoPosts, staticSlugs })} />
+
+<script>
+  import { portfolioData, type BlogPostItem, type CaseStudy, type ExperienceItem, type PortfolioData, type Project } from '../data/portfolio';
+  import { loadLiveData } from '../lib/store';
+  import { mergeHybridBlogPosts } from '../lib/blog-hybrid';
+  import {
+    computeVoyageProgress,
+    renderCargoManifest,
+    renderCaseStudyCards,
+    renderCaseStudyModalContent,
+    renderCertificationPlate,
+    renderContactDl,
+    renderConveyorBelt,
+    renderCrewAvatar,
+    renderCrewSeal,
+    renderEducationTags,
+    renderExperienceCards,
+    renderExperienceModalContent,
+    renderHeroContainerStack,
+    renderHeroResumeCta,
+    renderHeroSocials,
+    renderHighlightsShelf,
+    renderHomeLatestPosts,
+    renderProjectCards,
+    renderProjectModalContent,
+    renderShowcaseCards,
+    renderVoyageMap,
+    sortExperienceForVoyage,
+    type ModalRevealFx,
+  } from '../lib/render';
+  import { esc, safeHref, safeMediaSrc } from '../lib/sanitize';
+
+  const bootstrap = (() => {
+    try {
+      return JSON.parse(document.getElementById('home-blog-bootstrap')?.textContent || '{}') as {
+        repoPosts?: BlogPostItem[];
+        staticSlugs?: string[];
+      };
+    } catch {
+      return {};
+    }
+  })();
+  (window as any).__REPO_BLOG_POSTS__ = bootstrap.repoPosts || [];
+  (window as any).__STATIC_BLOG_SLUGS__ = bootstrap.staticSlugs || [];
+
+  const root = document.getElementById('page-root');
+  if (root) root.classList.add('js');
+
+  let currentData: PortfolioData = portfolioData;
+  let lastFocus: HTMLElement | null = null;
+  let io: IntersectionObserver | null = null;
+
+  const REVEAL_SELECTOR = '.voyage:not(.in), .wipe:not(.in), .load:not(.in), .stamp:not(.in), .rise:not(.in), .mrow:not(.in)';
+
+  function revealVisibleElements() {
+    if (!root) return;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+    root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.top <= vh * 0.96 && rect.bottom >= -20) {
+        el.classList.add('in');
+        io?.unobserve(el);
+      }
+    });
+  }
+
+  function observeAnimatedElements() {
+    if (!root) return;
+    revealVisibleElements();
+    const targets = root.querySelectorAll(REVEAL_SELECTOR);
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('in'));
+      return;
+    }
+    if (!io) {
+      io = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add('in');
+              obs.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0.01, rootMargin: '0px 0px 40px 0px' },
+      );
+    }
+    targets.forEach((el) => io!.observe(el));
+  }
+
+  const backToTop = root?.querySelector<HTMLElement>('.back-to-top');
+
+  // Scroll-linked voyage: ship glides smoothly with scroll position, turning left on scroll-up and docking facing right at the left harbor.
+  let previousVoyageProgress: number | null = null;
+  let voyageTarget = 0;
+  let voyageCurrent = 0;
+  let voyageReturning = false;
+  let voyageRaf = 0;
+  let voyageLast = 0;
+  function paintVoyage() {
+    const tl = root?.querySelector<HTMLElement>('.tl-wrap');
+    if (!tl) return;
+    const ship = tl.querySelector<HTMLElement>('.ship');
+    if (voyageTarget <= 0.005 && voyageCurrent <= 0.005) {
+      voyageReturning = false;
+    }
+    tl.style.setProperty('--tp', voyageCurrent.toFixed(4));
+    tl.classList.toggle('returning', voyageReturning);
+    const ports = Array.from(tl.querySelectorAll('.voyage-port'));
+    const current = ports.findIndex((port) => port.classList.contains('is-present'));
+    ports.forEach((port, index) => {
+      port.classList.toggle('sailed', index <= voyageCurrent * current);
+    });
+    if (!ship) return;
+    const max = Number.parseFloat(getComputedStyle(tl).getPropertyValue('--voyage-max')) || 1;
+    const shipLeft = Number.parseFloat(getComputedStyle(ship).left) || 16;
+    const travel = Math.max(0, tl.clientWidth - ship.getBoundingClientRect().width - shipLeft - 16);
+    ship.style.setProperty('--ship-x', `${(voyageCurrent * max * travel).toFixed(2)}px`);
+  }
+  function stepVoyage(now: number) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - (voyageLast || now)) / 1000));
+    voyageLast = now;
+    const diff = voyageTarget - voyageCurrent;
+    voyageCurrent =
+      Math.abs(diff) < 0.0004 ? voyageTarget : voyageCurrent + diff * (1 - Math.exp(-dt / 0.14));
+    paintVoyage();
+    if (voyageCurrent === voyageTarget) {
+      voyageRaf = 0;
+      voyageLast = 0;
+      return;
+    }
+    voyageRaf = requestAnimationFrame(stepVoyage);
+  }
+  function startVoyageEase() {
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      Math.abs(voyageTarget - voyageCurrent) < 0.0004
+    ) {
+      voyageCurrent = voyageTarget;
+      paintVoyage();
+      return;
+    }
+    if (!voyageRaf) voyageRaf = requestAnimationFrame(stepVoyage);
+  }
+  function updateScrollProgress() {
+    if (!root) return;
+    const sy = window.scrollY || document.documentElement.scrollTop || 0;
+    if (backToTop) backToTop.hidden = sy < window.innerHeight * 0.8;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    root.style.setProperty('--sp', String(Math.min(1, sy / max)));
+
+    const tl = root.querySelector<HTMLElement>('.tl-wrap');
+    if (tl) {
+      const r = tl.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+      const nextProgress = computeVoyageProgress(r.top, r.height, vh);
+      if (previousVoyageProgress === null) {
+        previousVoyageProgress = nextProgress;
+        voyageCurrent = nextProgress;
+        voyageTarget = nextProgress;
+        voyageReturning = false;
+        paintVoyage();
+        return;
+      }
+      if (Math.abs(nextProgress - previousVoyageProgress) > 0.0005) {
+        voyageReturning = nextProgress < previousVoyageProgress;
+        previousVoyageProgress = nextProgress;
+      }
+      voyageTarget = nextProgress;
+      startVoyageEase();
+    }
+  }
+
+  let tick = false;
+  function onScroll() {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(() => {
+      tick = false;
+      updateScrollProgress();
+      revealVisibleElements();
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+
+  // Crane trolley mouse tracking, raycast drop, collision impact & hoist/release
+  const crane = document.getElementById('hero-crane');
+  const trolley = crane?.querySelector<HTMLElement>('.trolley') || null;
+  let craneTimers: number[] = [];
+  let heroLatchBusy = false;
+  let hoistedHero: { boxEl: HTMLElement; bx: number; touchHy: number; hoistHy: number; liftPx: number } | null = null;
+
+  function markBoxesSettled(boxEl?: HTMLElement | null) {
+    if (boxEl) {
+      boxEl.classList.add('is-settled');
+      return;
+    }
+    crane?.querySelectorAll<HTMLElement>('.hero-yard .box').forEach((b) => {
+      b.classList.add('is-settled');
+    });
+  }
+
+  // Mark Hero boxes settled automatically as soon as their initial entrance drop completes
+  crane?.addEventListener('animationend', (e) => {
+    if (e.animationName !== 'drop') return;
+    const b = (e.target as HTMLElement | null)?.closest<HTMLElement>('.hero-yard .box');
+    if (b) b.classList.add('is-settled');
+  });
+
+  function getRestingTop(el: HTMLElement): number {
+    const rect = el.getBoundingClientRect();
+    const tr = getComputedStyle(el).transform;
+    if (tr && tr !== 'none') {
+      try {
+        const ty = new DOMMatrixReadOnly(tr).m42;
+        if (Number.isFinite(ty)) return rect.top - ty;
+      } catch {
+        /* fallback */
+      }
+    }
+    return rect.top;
+  }
+
+  function clearCraneTimers() {
+    for (const id of craneTimers) window.clearTimeout(id);
+    craneTimers = [];
+  }
+
+  function scheduleCrane(fn: () => void, ms: number) {
+    const id = window.setTimeout(fn, ms);
+    craneTimers.push(id);
+  }
+
+  function clearTransientBoxStates() {
+    crane?.querySelectorAll<HTMLElement>('.box.is-impacted, .box.is-hooked, .box.is-lowering').forEach((b) => {
+      b.classList.remove('is-impacted', 'is-hooked', 'is-lowering');
+      b.style.removeProperty('--lift-y');
+    });
+  }
+
+  function clearTrolleyStates() {
+    trolley?.classList.remove(
+      'is-dropping',
+      'is-retracting',
+      'is-impact',
+      'is-latched',
+      'is-hoisting',
+      'is-lowering',
+      'is-empty-miss',
+    );
+  }
+
+  function spawnImpactVfx(x: number, y: number) {
+    if (!crane) return;
+    const pulse = document.createElement('span');
+    pulse.className = 'hook-ring';
+    pulse.style.left = `${x}px`;
+    pulse.style.top = `${y}px`;
+    crane.appendChild(pulse);
+
+    const sparks = document.createElement('span');
+    sparks.className = 'hook-sparks';
+    sparks.style.left = `${x}px`;
+    sparks.style.top = `${y}px`;
+    const angles = [-152, -112, -52, -16, 22, 146];
+    const colors = ['#C99700', '#1B232B', '#A6402B', '#C99700', '#1B232B', '#C99700'];
+    angles.forEach((deg, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'hook-spark';
+      sp.style.setProperty('--ang', `${deg}deg`);
+      sp.style.setProperty('--spark-c', colors[idx]);
+      sparks.appendChild(sp);
+    });
+    crane.appendChild(sparks);
+
+    window.setTimeout(() => {
+      pulse.remove();
+      sparks.remove();
+    }, 520);
+  }
+
+  function syncHeroCraneTrolley() {
+    if (!crane) return;
+    const cr = crane.getBoundingClientRect();
+    if (cr.width <= 0) return;
+
+    const k8sBay = crane.querySelector<HTMLElement>('.hero-k8s-bay');
+    if (k8sBay) {
+      const br = k8sBay.getBoundingClientRect();
+      if (br.width > 0) {
+        const cx = br.left + br.width / 2 - cr.left;
+        crane.style.setProperty('--k8s-trolley-x', `${cx.toFixed(1)}px`);
+      }
+    }
+
+    const blogBox = crane.querySelector<HTMLElement>('.hero-yard .hoist .box');
+    if (blogBox) {
+      const blr = blogBox.getBoundingClientRect();
+      if (blr.width > 0) {
+        const idleX = Math.round(blr.left + blr.width / 2 - cr.left);
+        const clampedX = Math.max(40, Math.min(cr.width - 40, idleX));
+        crane.style.setProperty('--idle-hx', `${clampedX}px`);
+        if (!heroLatchBusy && !crane.matches(':hover')) {
+          crane.style.setProperty('--hx', `${clampedX}px`);
+        }
+      }
+    }
+  }
+
+  function retractCraneToStandby() {
+    if (!crane || !trolley) {
+      heroLatchBusy = false;
+      return;
+    }
+    clearTrolleyStates();
+    trolley.classList.add('is-retracting');
+    crane.style.setProperty('--hy', '96px');
+    scheduleCrane(() => {
+      clearTrolleyStates();
+      clearTransientBoxStates();
+      heroLatchBusy = false;
+      syncHeroCraneTrolley();
+    }, 420);
+  }
+
+  if (crane) {
+    syncHeroCraneTrolley();
+    window.requestAnimationFrame(syncHeroCraneTrolley);
+    window.addEventListener('resize', syncHeroCraneTrolley, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncHeroCraneTrolley).observe(crane);
+    }
+  }
+
+  if (crane && trolley) {
+    crane.addEventListener('mousemove', (e) => {
+      if (heroLatchBusy) return;
+      const r = crane.getBoundingClientRect();
+      const hoveredBox = (e.target as HTMLElement | null)?.closest<HTMLElement>('.hero-yard .box');
+      if (hoveredBox) {
+        const br = hoveredBox.getBoundingClientRect();
+        const bx = br.left + br.width / 2 - r.left;
+        const by = Math.max(58, Math.min(130, br.top - r.top - 22));
+        crane.style.setProperty('--hx', `${bx}px`);
+        crane.style.setProperty('--hy', `${by}px`);
+        return;
+      }
+      const x = Math.max(40, Math.min(r.width - 40, e.clientX - r.left));
+      const y = Math.max(58, Math.min(128, e.clientY - r.top - 40));
+      crane.style.setProperty('--hx', `${x}px`);
+      crane.style.setProperty('--hy', `${y}px`);
+    });
+
+    const resetHook = () => {
+      if (heroLatchBusy) return;
+      const idleHx = crane.style.getPropertyValue('--idle-hx').trim() || '58%';
+      crane.style.setProperty('--hx', idleHx);
+      crane.style.setProperty('--hy', '96px');
+    };
+    const headerBar = document.querySelector<HTMLElement>('.yard-header-bar');
+
+    crane.addEventListener('mouseleave', (e) => {
+      // Moving up into the sticky header is not leaving the yard: keep the hook where it is.
+      if (headerBar && (e.relatedTarget as Node | null) && headerBar.contains(e.relatedTarget as Node)) return;
+      resetHook();
+    });
+
+    // While the pointer is over the header, the hook keeps following it sideways.
+    headerBar?.addEventListener('mousemove', (e) => {
+      if (heroLatchBusy) return;
+      const r = crane.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top > window.innerHeight) return;
+      crane.style.setProperty('--hx', `${Math.max(40, Math.min(r.width - 40, e.clientX - r.left))}px`);
+    });
+    headerBar?.addEventListener('mouseleave', (e) => {
+      const to = e.relatedTarget as Node | null;
+      if (to && crane.contains(to)) return;
+      resetHook();
+    });
+
+    crane.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('a, button, .box')) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || getComputedStyle(trolley).display === 'none') return;
+
+      const r = crane.getBoundingClientRect();
+      const clickX = Math.max(36, Math.min(r.width - 36, e.clientX - r.left));
+      const clickY = e.clientY - r.top;
+
+      // Vertical raycast straight down at clickX against container boxes and hazard apron
+      let hitTop = Number.POSITIVE_INFINITY;
+      let hitBox: HTMLElement | null = null;
+      crane.querySelectorAll<HTMLElement>('.hero-yard .box').forEach((b) => {
+        const br = b.getBoundingClientRect();
+        const relLeft = br.left - r.left + 6;
+        const relRight = br.right - r.left - 6;
+        const relTop = br.top - r.top;
+        if (clickX >= relLeft && clickX <= relRight && relTop > 48 && relTop < hitTop) {
+          hitTop = relTop;
+          hitBox = b;
+        }
+      });
+
+      let hitObstacle = hitBox !== null;
+      if (!hitObstacle) {
+        const apron = crane.querySelector<HTMLElement>('.hero-apron');
+        if (apron) {
+          const ar = apron.getBoundingClientRect();
+          const relLeft = ar.left - r.left + 4;
+          const relRight = ar.right - r.left - 4;
+          const relTop = ar.top - r.top;
+          if (clickX >= relLeft && clickX <= relRight && relTop > 60) {
+            hitTop = relTop;
+            hitObstacle = true;
+          }
+        }
+      }
+
+      clearCraneTimers();
+      clearTrolleyStates();
+      markBoxesSettled();
+      clearTransientBoxStates();
+      heroLatchBusy = true;
+
+      if (hitObstacle) {
+        const dropY = Math.max(52, hitTop - 18);
+        trolley.classList.add('is-dropping');
+        crane.style.setProperty('--hx', `${clickX}px`);
+        crane.style.setProperty('--hy', `${dropY}px`);
+
+        scheduleCrane(() => {
+          trolley.classList.remove('is-dropping');
+          trolley.classList.add('is-impact');
+          spawnImpactVfx(clickX, hitTop);
+          if (hitBox) {
+            markBoxesSettled(hitBox);
+            hitBox.classList.add('is-impacted');
+          }
+          scheduleCrane(() => {
+            clearTransientBoxStates();
+            retractCraneToStandby();
+          }, 220);
+        }, 280);
+      } else {
+        const missY = Math.max(150, Math.min(r.height - 44, Math.max(clickY - 12, Math.round(r.height * 0.72))));
+        trolley.classList.add('is-dropping');
+        crane.style.setProperty('--hx', `${clickX}px`);
+        crane.style.setProperty('--hy', `${missY}px`);
+
+        scheduleCrane(() => {
+          trolley.classList.remove('is-dropping');
+          trolley.classList.add('is-empty-miss');
+          scheduleCrane(() => {
+            retractCraneToStandby();
+          }, 220);
+        }, 300);
+      }
+    });
+  }
+
+  function releaseHoistedHeroContainer() {
+    if (!hoistedHero) return;
+    const { boxEl, bx, touchHy } = hoistedHero;
+    hoistedHero = null;
+
+    if (!crane || !trolley || !boxEl.isConnected) {
+      clearTransientBoxStates();
+      clearTrolleyStates();
+      heroLatchBusy = false;
+      return;
+    }
+
+    clearCraneTimers();
+    clearTrolleyStates();
+    markBoxesSettled(boxEl);
+    heroLatchBusy = true;
+
+    // Lower container smoothly back onto its stack slot together with crane spreader
+    trolley.classList.add('is-latched', 'is-lowering');
+    crane.style.setProperty('--hx', `${bx}px`);
+    crane.style.setProperty('--hy', `${touchHy}px`);
+    boxEl.classList.remove('is-hooked', 'is-impacted');
+    boxEl.classList.add('is-lowering');
+    boxEl.style.setProperty('--lift-y', '0px');
+
+    scheduleCrane(() => {
+      boxEl.classList.remove('is-lowering');
+      boxEl.style.removeProperty('--lift-y');
+      trolley.classList.remove('is-latched', 'is-lowering');
+      boxEl.classList.add('is-impacted');
+      spawnImpactVfx(bx, touchHy + 22);
+
+      scheduleCrane(() => {
+        boxEl.classList.remove('is-impacted');
+        retractCraneToStandby();
+      }, 140);
+    }, 360);
+  }
+
+  function latchCraneAndRun(boxEl: HTMLElement, action: () => void, keepHoisted = false) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!crane || !trolley || prefersReduced || getComputedStyle(trolley).display === 'none') {
+      action();
+      return;
+    }
+
+    markBoxesSettled();
+    if (hoistedHero) {
+      hoistedHero = null;
+    }
+
+    const r = crane.getBoundingClientRect();
+    const br = boxEl.getBoundingClientRect();
+    const bx = Math.max(40, Math.min(r.width - 40, br.left + br.width / 2 - r.left));
+    const impactY = Math.max(40, getRestingTop(boxEl) - r.top);
+    const touchHy = Math.max(40, impactY - 22);
+    const liftPx = Math.min(54, Math.max(28, touchHy - 32));
+    const hoistHy = touchHy - liftPx;
+
+    clearCraneTimers();
+    clearTrolleyStates();
+    clearTransientBoxStates();
+    heroLatchBusy = true;
+
+    // Phase 1: Drop hook straight onto top edge of container
+    trolley.classList.add('is-dropping');
+    crane.style.setProperty('--hx', `${bx}px`);
+    crane.style.setProperty('--hy', `${touchHy}px`);
+
+    scheduleCrane(() => {
+      // Phase 2: Impact sparks + container recoil
+      trolley.classList.remove('is-dropping');
+      trolley.classList.add('is-impact');
+      spawnImpactVfx(bx, impactY);
+      boxEl.classList.add('is-impacted');
+
+      scheduleCrane(() => {
+        // Phase 3: Lock spreader clamps & smoothly hoist container up in place
+        trolley.classList.remove('is-impact');
+        trolley.classList.add('is-latched', 'is-hoisting');
+        boxEl.classList.remove('is-impacted');
+        boxEl.style.setProperty('--lift-y', `${-liftPx}px`);
+        boxEl.classList.add('is-hooked');
+        crane.style.setProperty('--hy', `${hoistHy}px`);
+
+        scheduleCrane(() => {
+          trolley.classList.remove('is-hoisting');
+          if (keepHoisted) {
+            hoistedHero = { boxEl, bx, touchHy, hoistHy, liftPx };
+            action();
+          } else {
+            action();
+          }
+        }, 300);
+      }, 180);
+    }, 180);
+  }
+
+  // Certification plate 3D tilt
+  const plate = document.getElementById('bind-cert-plate');
+  if (plate) {
+    plate.addEventListener('mousemove', (e) => {
+      const r = plate.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      plate.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+      plate.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`);
+    });
+    plate.addEventListener('mouseleave', () => {
+      plate.style.setProperty('--ry', '0deg');
+      plate.style.setProperty('--rx', '0deg');
+    });
+  }
+
+  // Project & Experience Detail Modal + Auto Carousel + Fullscreen Lightbox
+  const modal = document.getElementById('project-modal');
+  const modalPanel = document.getElementById('modal-panel');
+  const backdropClose = document.getElementById('modal-backdrop-close');
+
+  const lightbox = document.getElementById('img-lightbox');
+  const lbBackdrop = document.getElementById('lb-backdrop');
+  const lbClose = document.getElementById('lb-close');
+  const lbPrev = document.getElementById('lb-prev');
+  const lbNext = document.getElementById('lb-next');
+  const lbImg = document.getElementById('lb-img') as HTMLImageElement | null;
+  const lbCaption = document.getElementById('lb-caption');
+  const lbCounter = document.getElementById('lb-counter');
+
+  let modalSlides: Array<{ src: string; alt: string; style?: string }> = [];
+  let modalSlideIdx = 0;
+  let modalSlideTimer: number | null = null;
+  let modalSlidePaused = false;
+  let modalFallbackAlt = '';
+  let lbLastFocus: HTMLElement | null = null;
+
+  function stopSlideAutoPlay() {
+    if (modalSlideTimer !== null) {
+      window.clearInterval(modalSlideTimer);
+      modalSlideTimer = null;
+    }
+  }
+
+  function startSlideAutoPlay() {
+    stopSlideAutoPlay();
+    if (modalSlides.length <= 1) return;
+    modalSlideTimer = window.setInterval(() => {
+      if (modalSlidePaused || (lightbox && !lightbox.hidden) || (modal && modal.hidden)) return;
+      goToSlide(modalSlideIdx + 1, false);
+    }, 5000);
+  }
+
+  function syncLightboxView() {
+    if (!lightbox || lightbox.hidden || modalSlides.length === 0) return;
+    const slide = modalSlides[modalSlideIdx];
+    const safeUrl = safeMediaSrc(slide.src);
+    if (lbImg && safeUrl) {
+      lbImg.src = safeUrl;
+      lbImg.alt = slide.alt || modalFallbackAlt;
+    }
+    if (lbCaption) lbCaption.textContent = slide.alt || modalFallbackAlt;
+    if (lbCounter) lbCounter.textContent = `${modalSlideIdx + 1} / ${modalSlides.length}`;
+    if (lbPrev) lbPrev.toggleAttribute('hidden', modalSlides.length <= 1);
+    if (lbNext) lbNext.toggleAttribute('hidden', modalSlides.length <= 1);
+  }
+
+  function goToSlide(nextIdx: number, resetTimer = true) {
+    if (!modalPanel || modalSlides.length === 0) return;
+    modalSlideIdx = ((nextIdx % modalSlides.length) + modalSlides.length) % modalSlides.length;
+    const slide = modalSlides[modalSlideIdx];
+    const heroImg = document.getElementById('modal-hero-img') as HTMLImageElement | null;
+    const safeUrl = safeMediaSrc(slide.src);
+    if (heroImg && safeUrl) {
+      heroImg.src = safeUrl;
+      heroImg.alt = slide.alt || modalFallbackAlt;
+      if (slide.style) {
+        heroImg.setAttribute('style', slide.style);
+      } else {
+        heroImg.removeAttribute('style');
+      }
+    }
+    const counterEl = document.getElementById('modal-slide-counter');
+    if (counterEl) {
+      counterEl.textContent = `${modalSlideIdx + 1} / ${modalSlides.length}`;
+    }
+    modalPanel.querySelectorAll<HTMLElement>('.mgal-thumb').forEach((t, idx) => {
+      t.classList.toggle('on', idx === modalSlideIdx);
+      if (idx === modalSlideIdx) {
+        t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      }
+    });
+    syncLightboxView();
+    if (resetTimer) startSlideAutoPlay();
+  }
+
+  function openLightbox() {
+    if (!lightbox || modalSlides.length === 0) return;
+    lbLastFocus = document.activeElement as HTMLElement | null;
+    lightbox.hidden = false;
+    syncLightboxView();
+    window.setTimeout(() => lbClose?.focus(), 20);
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    if (lbLastFocus && typeof lbLastFocus.focus === 'function') {
+      lbLastFocus.focus();
+    }
+  }
+
+  lbBackdrop?.addEventListener('click', closeLightbox);
+  lbClose?.addEventListener('click', closeLightbox);
+  lbPrev?.addEventListener('click', () => goToSlide(modalSlideIdx - 1, true));
+  lbNext?.addEventListener('click', () => goToSlide(modalSlideIdx + 1, true));
+
+  function presentModal(
+    html: string,
+    fallbackAlt: string,
+    fx: ModalRevealFx = 'container-doors',
+    originRect?: DOMRect | null,
+  ) {
+    if (!modal || !modalPanel) return;
+    stopSlideAutoPlay();
+    closeLightbox();
+    lastFocus = document.activeElement as HTMLElement | null;
+    modalFallbackAlt = fallbackAlt;
+    modalSlidePaused = false;
+
+    modalPanel.classList.toggle('fx-project-hatch', fx === 'project-hatch');
+    if (fx === 'project-hatch' && originRect && originRect.width > 0) {
+      const dx = Math.max(-240, Math.min(240, Math.round(originRect.left + originRect.width / 2 - window.innerWidth / 2)));
+      const dy = Math.max(-200, Math.min(200, Math.round(originRect.top + originRect.height / 2 - window.innerHeight / 2)));
+      modalPanel.style.setProperty('--from-x', `${dx}px`);
+      modalPanel.style.setProperty('--from-y', `${dy}px`);
+    } else {
+      modalPanel.style.removeProperty('--from-x');
+      modalPanel.style.removeProperty('--from-y');
+    }
+
+    modalPanel.innerHTML = html;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    // Re-trigger opening animation cleanly
+    modalPanel.style.animation = 'none';
+    void modalPanel.offsetWidth;
+    modalPanel.style.animation = '';
+
+    const closeBtn = document.getElementById('modal-close-btn');
+    closeBtn?.addEventListener('click', closeProjectModal);
+    setTimeout(() => closeBtn?.focus(), 30);
+
+    // Collect gallery slides for Next/Prev, 5s auto-slide, and Lightbox zoom
+    const thumbEls = Array.from(modalPanel.querySelectorAll<HTMLButtonElement>('[data-modal-thumb]'));
+    if (thumbEls.length > 0) {
+      modalSlides = thumbEls
+        .map((btn) => ({
+          src: safeMediaSrc(btn.dataset.modalThumb),
+          alt: btn.dataset.modalAlt || fallbackAlt,
+          style: btn.dataset.modalStyle || '',
+        }))
+        .filter((s) => Boolean(s.src));
+    } else {
+      const heroImg = document.getElementById('modal-hero-img') as HTMLImageElement | null;
+      const singleSrc = safeMediaSrc(heroImg?.getAttribute('src'));
+      modalSlides = singleSrc
+        ? [{ src: singleSrc, alt: heroImg?.alt || fallbackAlt, style: heroImg?.getAttribute('style') || '' }]
+        : [];
+    }
+    modalSlideIdx = 0;
+
+    thumbEls.forEach((btn, idx) => {
+      btn.addEventListener('click', () => goToSlide(idx, true));
+    });
+    modalPanel.querySelector('[data-modal-prev]')?.addEventListener('click', () => goToSlide(modalSlideIdx - 1, true));
+    modalPanel.querySelector('[data-modal-next]')?.addEventListener('click', () => goToSlide(modalSlideIdx + 1, true));
+    modalPanel.querySelector('[data-modal-zoom]')?.addEventListener('click', openLightbox);
+
+    const stage = modalPanel.querySelector('.mgal-stage');
+    stage?.addEventListener('mouseenter', () => {
+      modalSlidePaused = true;
+    });
+    stage?.addEventListener('mouseleave', () => {
+      modalSlidePaused = false;
+    });
+
+    startSlideAutoPlay();
+  }
+
+  function openProjectModal(
+    projectId: string,
+    fx: ModalRevealFx = 'project-hatch',
+    originRect?: DOMRect | null,
+  ) {
+    if (!currentData) return;
+    const proj = (currentData.projects || []).find((p: Project) => p.id === projectId);
+    if (!proj) return;
+    presentModal(renderProjectModalContent(proj, fx), proj.title, fx, originRect);
+  }
+
+  function openExperienceModal(expId: string) {
+    if (!currentData) return;
+    const ordered = sortExperienceForVoyage(currentData.experience || []);
+    const idx = ordered.findIndex((e: ExperienceItem) => e.id === expId);
+    if (idx === -1) return;
+    const exp = ordered[idx];
+    presentModal(renderExperienceModalContent(exp, idx + 1), exp.company || exp.role, 'container-doors');
+  }
+
+  async function renderMermaidDiagram(source: string): Promise<HTMLImageElement | null> {
+    const clean = source.trim();
+    const fenced = clean.match(/^```mermaid\s*\n([\s\S]*?)\n```$/i);
+    if (!fenced && !/^(?:flowchart|graph|sequenceDiagram|stateDiagram(?:-v2)?|classDiagram|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|architecture-beta|C4Context|---|%%)\b|^(?:---|%%)/.test(clean)) {
+      return null;
+    }
+    try {
+      const { default: mermaid } = await import('mermaid');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? 'dark' : 'default',
+        securityLevel: 'strict',
+        suppressErrorRendering: true,
+      });
+      const code = fenced ? fenced[1] : clean;
+      const { svg } = await mermaid.render('blueprint-' + crypto.randomUUID(), code);
+      const diagram = new Image();
+      diagram.alt = 'Architecture diagram';
+      diagram.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      diagram.className = 'bp-mermaid';
+      diagram.dataset.mermaidCode = clean;
+      return diagram;
+    } catch {
+      return null;
+    }
+  }
+
+  async function drawBlueprint(pre: HTMLElement) {
+    const source = pre.textContent?.trim() || '';
+    const diagram = await renderMermaidDiagram(source);
+    if (diagram && pre.isConnected) {
+      pre.replaceWith(diagram);
+    }
+  }
+
+  let celestialShiftTimer: number | null = null;
+  let voyageOrbitDeg = document.documentElement.getAttribute('data-theme') === 'dark' ? 180 : 0;
+
+  window.addEventListener('tq:theme-change', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if ((Math.round(voyageOrbitDeg / 180) % 2 === 1) !== isDark) {
+      voyageOrbitDeg += 180;
+    }
+    document.querySelectorAll<HTMLElement>('.voyage').forEach((v) => {
+      v.style.setProperty('--orbit-deg', `${voyageOrbitDeg}deg`);
+      v.classList.remove('is-celestial-shift');
+      void v.offsetWidth;
+      v.classList.add('is-celestial-shift');
+    });
+    if (celestialShiftTimer !== null) window.clearTimeout(celestialShiftTimer);
+    celestialShiftTimer = window.setTimeout(() => {
+      document.querySelectorAll<HTMLElement>('.voyage.is-celestial-shift').forEach((v) => {
+        v.classList.remove('is-celestial-shift');
+      });
+      celestialShiftTimer = null;
+    }, 1250);
+
+    const img = modalPanel?.querySelector<HTMLImageElement>('.bp-mermaid[data-mermaid-code]');
+    const rawCode = img?.dataset.mermaidCode;
+    if (img && rawCode && img.isConnected) {
+      void renderMermaidDiagram(rawCode).then((nextImg) => {
+        if (nextImg && img.isConnected) {
+          img.replaceWith(nextImg);
+        }
+      });
+    }
+  });
+
+  function openBlueprintModal(bpId: string, originRect?: DOMRect | null) {
+    if (!currentData) return;
+    const study = (currentData.caseStudies || []).find((c: CaseStudy) => c.id === bpId);
+    if (!study) return;
+    presentModal(renderCaseStudyModalContent(study), study.title, 'project-hatch', originRect);
+    const pre = modalPanel?.querySelector<HTMLElement>('.bp-diagram');
+    if (pre) void drawBlueprint(pre);
+  }
+
+  function closeProjectModal() {
+    stopSlideAutoPlay();
+    closeLightbox();
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    releaseHoistedHeroContainer();
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      lastFocus.focus();
+    }
+  }
+
+  backdropClose?.addEventListener('click', closeProjectModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (lightbox && !lightbox.hidden) {
+        closeLightbox();
+        return;
+      }
+      if (modal && !modal.hidden) {
+        closeProjectModal();
+      }
+    } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && modal && !modal.hidden && modalSlides.length > 1) {
+      e.preventDefault();
+      goToSlide(modalSlideIdx + (e.key === 'ArrowRight' ? 1 : -1), true);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    const heroBox = target.closest<HTMLElement>('.hero-yard .box');
+    if (heroBox) {
+      e.preventDefault();
+      const projId = heroBox.getAttribute('data-open-project');
+      const href = heroBox.getAttribute('href');
+      latchCraneAndRun(
+        heroBox,
+        () => {
+          if (projId) openProjectModal(projId, 'container-doors');
+          else if (href) window.location.href = href;
+        },
+        Boolean(projId),
+      );
+      return;
+    }
+
+    const projTrigger = target.closest<HTMLElement>('[data-open-project]');
+    if (projTrigger) {
+      e.preventDefault();
+      const id = projTrigger.getAttribute('data-open-project');
+      const originRect = (projTrigger.closest<HTMLElement>('.proj') || projTrigger).getBoundingClientRect();
+      if (id) openProjectModal(id, 'project-hatch', originRect);
+      return;
+    }
+
+    const bpTrigger = target.closest<HTMLElement>('[data-open-blueprint]');
+    if (bpTrigger) {
+      e.preventDefault();
+      const id = bpTrigger.getAttribute('data-open-blueprint');
+      const originRect = (bpTrigger.closest<HTMLElement>('.bp-card') || bpTrigger).getBoundingClientRect();
+      if (id) openBlueprintModal(id, originRect);
+      return;
+    }
+
+    const playBtn = target.closest<HTMLButtonElement>('.deck-poster[data-play-video]');
+    if (playBtn) {
+      e.preventDefault();
+      const rawUrl = safeHref(playBtn.dataset.playVideo);
+      if (!rawUrl || !rawUrl.startsWith('https://')) return;
+      const slot = playBtn.closest('.deck-media-slot');
+      if (!slot) return;
+      const kind = playBtn.dataset.videoKind || 'iframe';
+      const title = playBtn.dataset.videoTitle || 'Video demo';
+      const frameWrap = document.createElement('div');
+      frameWrap.className = 'deck-embed-frame';
+      if (kind === 'video') {
+        const videoEl = document.createElement('video');
+        videoEl.src = rawUrl;
+        videoEl.controls = true;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        frameWrap.appendChild(videoEl);
+      } else {
+        const sep = rawUrl.includes('?') ? '&' : '?';
+        const iframeEl = document.createElement('iframe');
+        iframeEl.src = `${rawUrl}${sep}autoplay=1`;
+        iframeEl.title = title;
+        iframeEl.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframeEl.allowFullscreen = true;
+        frameWrap.appendChild(iframeEl);
+      }
+      slot.replaceChildren(frameWrap);
+      return;
+    }
+
+    if (target.closest('a')) return;
+
+    const expTrigger = target.closest<HTMLElement>('[data-open-experience]');
+    if (expTrigger) {
+      e.preventDefault();
+      const id = expTrigger.getAttribute('data-open-experience');
+      if (id) openExperienceModal(id);
+    }
+  });
+
+  function hydrateHome(data: PortfolioData) {
+    currentData = data;
+    const {
+      identity,
+      skills,
+      experience,
+      projects,
+      certifications,
+      education,
+      caseStudies,
+      showcases,
+      highlights,
+    } = data;
+    const setText = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    const setHtml = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    };
+
+    const nameParts = identity.name.trim().split(/\s+/);
+    const heroNameEl = document.getElementById('bind-hero-name');
+    if (heroNameEl) {
+      heroNameEl.innerHTML =
+        nameParts.length > 2
+          ? `${esc(nameParts[0])} <br />${esc(nameParts.slice(1).join(' '))}`
+          : esc(identity.name);
+    }
+
+    setText('bind-hero-tagline', identity.heroTagline);
+    const heroResumeHtml = renderHeroResumeCta(identity);
+    const resumeSlot = document.getElementById('bind-hero-resume-slot');
+    if (resumeSlot) {
+      resumeSlot.innerHTML = heroResumeHtml;
+      resumeSlot.hidden = !heroResumeHtml;
+    }
+    setHtml('bind-hero-socials', renderHeroSocials(identity));
+    setHtml('bind-hero-stack', renderHeroContainerStack(projects));
+    if (hoistedHero && !hoistedHero.boxEl.isConnected) {
+      hoistedHero = null;
+      heroLatchBusy = false;
+      clearTrolleyStates();
+    }
+    syncHeroCraneTrolley();
+    setHtml('bind-conveyor', renderConveyorBelt(skills));
+    setHtml('bind-avatar', renderCrewAvatar(data));
+    setText('bind-idcard-name', identity.name);
+    setText('bind-idcard-role', identity.role);
+    setText('bind-idcard-years', identity.yearsExperience);
+    setText('bind-idcard-port', identity.homePort);
+    setHtml('bind-seal', renderCrewSeal(identity));
+    setText('bind-bio', identity.bio);
+    setHtml('bind-manifest', renderCargoManifest(skills));
+    setHtml('bind-voyage', renderVoyageMap(experience, identity.shipName));
+    setHtml('bind-experience', renderExperienceCards(experience));
+
+    const bpSec = document.getElementById('blueprints');
+    if (bpSec) bpSec.hidden = caseStudies.length === 0;
+    setHtml('bind-blueprints', renderCaseStudyCards(caseStudies));
+
+    setHtml('bind-projects', renderProjectCards(projects));
+
+    const deckSec = document.getElementById('broadcast');
+    if (deckSec) deckSec.hidden = showcases.length === 0;
+    setHtml('bind-broadcast', renderShowcaseCards(showcases));
+    const ytDeckLink = document.getElementById('bind-broadcast-yt') as HTMLAnchorElement | null;
+    if (ytDeckLink) ytDeckLink.href = safeHref(identity.youtube?.url, 'https://www.youtube.com/@quanblueee');
+
+    const ghLink = document.getElementById('bind-projects-gh') as HTMLAnchorElement | null;
+    if (ghLink) ghLink.href = safeHref(identity.github?.url, 'https://github.com/QuanBlue');
+
+    const credsSec = document.getElementById('credentials');
+    const credsTitle = document.getElementById('bind-credentials-title');
+    const credsGrid = document.getElementById('bind-creds-grid');
+    const certEl = document.getElementById('bind-cert-plate');
+    const eduEl = document.getElementById('bind-edu-tags');
+    const hlWrap = document.getElementById('bind-highlights-wrap');
+    const hlCount = document.getElementById('bind-highlights-count');
+    const hasCerts = certifications.length > 0;
+    const hasEdu = education.length > 0;
+    const hasHighlights = highlights.length > 0;
+
+    if (credsSec) credsSec.hidden = !hasCerts && !hasEdu && !hasHighlights;
+    if (credsTitle) {
+      credsTitle.textContent =
+        hasCerts && hasEdu ? 'Certifications & Education' : hasCerts ? 'Certifications' : 'Education';
+    }
+    if (credsGrid) credsGrid.classList.toggle('edu-solo', !hasCerts);
+    if (certEl) certEl.hidden = !hasCerts;
+    const educationScene = document.getElementById('bind-education-scene');
+    if (educationScene) educationScene.hidden = !hasEdu;
+    if (eduEl) eduEl.hidden = !hasEdu;
+    if (hlWrap) hlWrap.hidden = !hasHighlights;
+    if (hlCount) hlCount.textContent = `${highlights.length} verified`;
+
+    setHtml('bind-cert-plate', renderCertificationPlate(certifications));
+    setHtml('bind-edu-tags', renderEducationTags(education));
+    setHtml('bind-highlights', renderHighlightsShelf(highlights));
+
+    const repoPosts = ((window as any).__REPO_BLOG_POSTS__ || []) as BlogPostItem[];
+    const staticSet = new Set<string>((window as any).__STATIC_BLOG_SLUGS__ || []);
+    const mergedPosts = mergeHybridBlogPosts(repoPosts, data.blog, { includeDrafts: false });
+    setHtml('bind-latest-posts', renderHomeLatestPosts(mergedPosts, staticSet));
+
+    setText('bind-contact-intro', identity.contactIntro);
+    setHtml('bind-contact-dl', renderContactDl(identity));
+    setText('bind-footer-copy', `© ${new Date().getFullYear()} ${identity.name}`);
+
+    observeAnimatedElements();
+    updateScrollProgress();
+  }
+
+  observeAnimatedElements();
+  updateScrollProgress();
+
+  loadLiveData().then((data) => {
+    currentData = data;
+    const source = (window as any).__PORTFOLIO_SOURCE__;
+    if (source === 'supabase' || source === 'local-draft') {
+      hydrateHome(data);
+    }
+  });
+</script>

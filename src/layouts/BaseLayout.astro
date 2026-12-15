@@ -1,0 +1,127 @@
+---
+import '../styles/container-yard.css';
+import { safeJsonLd } from '../lib/sanitize';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+  darkPage?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage = '/og-image.png',
+  noindex = false,
+  darkPage = false,
+  publishedTime,
+  modifiedTime,
+  jsonLd,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://sharmaritesh-01.github.io');
+const canonicalUrl = new URL(`/portfolio${canonicalPath === '/' ? '/' : canonicalPath}`, siteBase).href;
+const ogImageUrl = new URL(ogImage, siteBase).href;
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+---
+
+<!DOCTYPE html>
+<html lang="en" data-dark-page={darkPage ? 'true' : undefined}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Ritesh Sharma" />
+    <meta name="robots" content={robotsContent} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content={darkPage ? '#1B232B' : '#E8ECEE'} />
+    <script is:inline>
+      (function () {
+        var mode = 'light';
+        try {
+          var saved = localStorage.getItem('tq-color-mode');
+          if (saved === 'dark' || saved === 'light') {
+            mode = saved;
+          }
+        } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute('data-theme', mode);
+        if (!root.hasAttribute('data-dark-page')) {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', mode === 'dark' ? '#0F151B' : '#E8ECEE');
+        }
+      })();
+    </script>
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Icons, Manifest & RSS -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Ritesh Sharma — Engineering Blog RSS" href="/rss.xml" />
+
+    <!-- Preload critical self-hosted typography -->
+    <link rel="preload" as="font" type="font/woff2" href="/portfolio/fonts/archivo-latin.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/portfolio/fonts/archivo-vietnamese.woff2" crossorigin />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Ritesh Sharma — DevOps Portfolio" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />
+    )}
+  </head>
+  <body class={darkPage ? 'yard-dark-page' : ''}>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <slot />
+  
+    <script is:inline>
+      (function () {
+        var base = '/portfolio';
+        function prefix(value) {
+          if (!value || value[0] !== '/' || value.startsWith('//') || value === base || value.startsWith(base + '/')) return value;
+          return base + value;
+        }
+        function fix(root) {
+          if (!root || !root.querySelectorAll) return;
+          root.querySelectorAll('[href],[src],[action]').forEach(function (el) {
+            ['href','src','action'].forEach(function (attr) { var value=el.getAttribute(attr); if(value) el.setAttribute(attr,prefix(value)); });
+          });
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          fix(document);
+          new MutationObserver(function (records) { records.forEach(function (record) { record.addedNodes.forEach(function (node) { if(node.nodeType===1){ fix(node); if(node.matches && node.matches('[href],[src],[action]')) ['href','src','action'].forEach(function(attr){var v=node.getAttribute(attr);if(v)node.setAttribute(attr,prefix(v));}); } }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+        });
+      })();
+    </script>
+</body>
+</html>

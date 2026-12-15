@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { generateIsoContainerCode } from '../../data/portfolio';
+import { getStaticRepoBlogPosts } from '../../lib/content-loader';
+import { formatDisplayDate } from '../../lib/date-range';
+import {
+  formatReadingTimeLabel,
+  getBlogPostUrl,
+  loadBuildPortfolioData,
+  mergeHybridBlogPosts,
+  resolveTopicMeta,
+} from '../../lib/blog-hybrid';
+import { renderMarkdown } from '../../lib/markdown';
+import { getAvatarImageStyle, getImageFrameStyle, resolveAvatarUrl } from '../../data/portfolio';
+import { esc, safeHref, safeJsonLd, safeMediaSrc } from '../../lib/sanitize';
+
+export async function getStaticPaths() {
+  const data = await loadBuildPortfolioData();
+  const repoPosts = await getStaticRepoBlogPosts(false);
+  const allPosts = mergeHybridBlogPosts(repoPosts, data.blog, { includeDrafts: false });
+
+  return allPosts.map((post, idx) => {
+    const nextPost = allPosts.length > 1 ? allPosts[(idx + 1) % allPosts.length] : null;
+    return {
+      params: { slug: post.slug },
+      props: { post, nextPost, data },
+    };
+  });
+}
+
+const { post, nextPost, data } = Astro.props;
+const topic = resolveTopicMeta(post.category);
+const containerCode = post.containerCode || generateIsoContainerCode('TQBU', post.slug);
+const dateFormatted = formatDisplayDate(post.pubDate);
+const readLabel = formatReadingTimeLabel(post.content);
+const proseHtml = renderMarkdown(post.content);
+const avatarUrl = resolveAvatarUrl(data);
+const authorInitials = data.identity.name
+  .trim()
+  .split(/\s+/)
+  .slice(-2)
+  .map((w) => w[0] || '')
+  .join('')
+  .toUpperCase();
+const coverSrc = safeMediaSrc(post.coverImage);
+const coverStyle = getImageFrameStyle(post.coverFrame, 'cover');
+const nextMeta = nextPost ? resolveTopicMeta(nextPost.category) : null;
+const nextCode = nextPost ? nextPost.containerCode || generateIsoContainerCode('TQBU', nextPost.slug) : '';
+const repoHref = safeHref(post.projectRepo);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.pubDate,
+    dateModified: post.updatedDate || post.pubDate,
+    mainEntityOfPage: `https://thanhquan.dev/blog/${post.slug}/`,
+    author: {
+      '@type': 'Person',
+      name: data.identity.name,
+      url: 'https://thanhquan.dev',
+    },
+    publisher: {
+      '@type': 'Person',
+      name: data.identity.name,
+    },
+    keywords: (post.tags || []).join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://thanhquan.dev/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://thanhquan.dev/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.title, item: `https://thanhquan.dev/blog/${post.slug}/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${post.title} — Blog`}
+  description={post.description}
+  canonicalPath={`/blog/${post.slug}/`}
+  ogType="article"
+  publishedTime={post.pubDate}
+  modifiedTime={post.updatedDate || post.pubDate}
+  jsonLd={jsonLd}
+>
+  <div class="page3p" id="post-page-root">
+    <div class="voyagebar" aria-hidden="true">
+      <span class="portlbl" style="left: 16px">Departure</span>
+      <span class="portlbl" style="right: 16px">Docked</span>
+      <span class="done"></span>
+      <span class="boat">
+        <span class="bc"></span>
+        <span class="bb"></span>
+        <span class="bh"></span>
+      </span>
+    </div>
+
+    <SiteHeader currentPath={`/blog/${post.slug}`} brandName="Thanh Quân" compactTopOffset={true} />
+
+    <main id="main-content">
+      <article class="post-article">
+        <a href="/blog/" class="post-back">← Back to container yard, all posts</a>
+
+        <div class="bol">
+          <div class="bol-top-stripe" aria-hidden="true"></div>
+          <div class="bol-head">
+            <span class="bol-eyebrow">Article Bill of Lading</span>
+            <h1 class="stencil bol-h1" id="post-title">{post.title}</h1>
+            <p class="bol-desc" id="post-desc">{post.description}</p>
+            <div id="post-cover-wrap">
+              {coverSrc && (
+                <div class="post-cover-frame">
+                  <img src={coverSrc} alt={post.title} style={coverStyle} loading="eager" />
+                </div>
+              )}
+            </div>
+          </div>
+          <dl>
+            <div class="f">
+              <dt>Container ID</dt>
+              <dd id="post-code">{containerCode}</dd>
+            </div>
+            <div class="f">
+              <dt>Cargo</dt>
+              <dd id="post-topic" style="display: flex; align-items: center; gap: 8px">
+                <span style={`width: 12px; height: 12px; background: ${topic.color}; display: inline-block;`}></span>
+                {topic.label}
+              </dd>
+            </div>
+            <div class="f">
+              <dt>Docked</dt>
+              <dd id="post-date">{dateFormatted}</dd>
+            </div>
+            <div class="f">
+              <dt>Read time</dt>
+              <dd id="post-read">{readLabel}</dd>
+            </div>
+            <div class="f">
+              <dt>Sender</dt>
+              <dd id="post-author">{data.identity.name}</dd>
+            </div>
+          </dl>
+          <div class="bol-stamp" aria-hidden="true">Cleared</div>
+        </div>
+
+        {repoHref && (
+          <div>
+            <a href={repoHref} target="_blank" rel="noopener noreferrer" class="btn btn-line">
+              View source repository ↗
+            </a>
+          </div>
+        )}
+
+        <div class="prose" id="post-prose" set:html={proseHtml}></div>
+
+        <div class="arrive">
+          <div class="arrive-avatar">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={`${data.identity.name} avatar`} style={getAvatarImageStyle(data.identity)} />
+            ) : (
+              <span>{authorInitials}</span>
+            )}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span class="arrive-kicker">
+              Docked — thanks for reading to the end
+            </span>
+            <span style="font-weight: 700">{data.identity.name}</span>
+            <span class="arrive-role">
+              {data.identity.role}, writing about Kubernetes, Jenkins, and automation.
+            </span>
+          </div>
+        </div>
+
+        <nav aria-label="Next containers in the yard" class="next-nav">
+          <span style="font-size: 16px; font-weight: 700">Next containers in the yard</span>
+          <div class="next-grid">
+            {nextPost && nextMeta && (
+              <a class="nextc" href={getBlogPostUrl(nextPost)}>
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em">
+                  {nextCode}, {nextMeta.label}
+                </span>
+                <span style="font-size: 19px; font-weight: 700; line-height: 1.3">{nextPost.title}</span>
+              </a>
+            )}
+            <a class="nextc alt" href="/blog/">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em">Container yard</span>
+              <span style="font-size: 19px; font-weight: 700; line-height: 1.3">View all articles</span>
+            </a>
+          </div>
+        </nav>
+      </article>
+    </main>
+
+    <SiteFooter variant="compact" identity={data.identity} />
+  </div>
+</BaseLayout>
+
+<script type="application/json" id="blog-post-bootstrap" set:html={safeJsonLd({ slug: post.slug })} />
+
+<script>
+  import { generateIsoContainerCode, getAvatarImageStyle, getImageFrameStyle, resolveAvatarUrl } from '../../data/portfolio';
+  import { formatDisplayDate } from '../../lib/date-range';
+  import { formatReadingTimeLabel, resolveTopicMeta } from '../../lib/blog-hybrid';
+  import { renderMarkdown } from '../../lib/markdown';
+  import { esc } from '../../lib/sanitize';
+  import { loadLiveData } from '../../lib/store';
+
+  const currentSlug = (() => {
+    try {
+      const parsed = JSON.parse(document.getElementById('blog-post-bootstrap')?.textContent || '{}') as {
+        slug?: string;
+      };
+      return String(parsed.slug || '');
+    } catch {
+      return '';
+    }
+  })();
+
+  const root = document.getElementById('post-page-root');
+  function updateVoyageBar() {
+    if (!root) return;
+    const sy = window.scrollY || document.documentElement.scrollTop || 0;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    root.style.setProperty('--sp', String(Math.min(1, sy / max)));
+  }
+  window.addEventListener('scroll', updateVoyageBar, { passive: true });
+  window.addEventListener('resize', updateVoyageBar, { passive: true });
+  updateVoyageBar();
+
+  // If CMS (Supabase / Local Draft) overrides this slug, update live content cleanly
+  loadLiveData().then((data) => {
+    const source = (window as any).__PORTFOLIO_SOURCE__;
+    if (source !== 'supabase' && source !== 'local-draft') return;
+    const override = (data.blog || []).find((p) => p.slug === currentSlug && !p.draft);
+    if (!override) return;
+
+    const topic = resolveTopicMeta(override.category);
+    const titleEl = document.getElementById('post-title');
+    const descEl = document.getElementById('post-desc');
+    const codeEl = document.getElementById('post-code');
+    const topicEl = document.getElementById('post-topic');
+    const dateEl = document.getElementById('post-date');
+    const readEl = document.getElementById('post-read');
+    const authorEl = document.getElementById('post-author');
+    const coverWrap = document.getElementById('post-cover-wrap');
+    const proseEl = document.getElementById('post-prose');
+    const arriveAvatar = document.querySelector<HTMLElement>('.arrive-avatar');
+
+    if (titleEl) titleEl.textContent = override.title;
+    if (descEl) descEl.textContent = override.description;
+    if (coverWrap) {
+      const liveCover = safeMediaSrc(override.coverImage);
+      coverWrap.innerHTML = liveCover
+        ? `<div class="post-cover-frame"><img src="${esc(liveCover)}" alt="${esc(override.title)}" style="${esc(getImageFrameStyle(override.coverFrame, 'cover'))}" /></div>`
+        : '';
+    }
+    if (codeEl) codeEl.textContent = override.containerCode || generateIsoContainerCode('TQBU', override.slug);
+    if (topicEl) {
+      topicEl.innerHTML = `<span style="width: 12px; height: 12px; background: ${topic.color}; display: inline-block;"></span>${esc(topic.label)}`;
+    }
+    if (dateEl) dateEl.textContent = formatDisplayDate(override.pubDate);
+    if (readEl) readEl.textContent = formatReadingTimeLabel(override.content);
+    if (authorEl) authorEl.textContent = data.identity.name;
+    if (arriveAvatar) {
+      const liveAvatar = resolveAvatarUrl(data);
+      if (liveAvatar) {
+        arriveAvatar.innerHTML = `<img src="${esc(liveAvatar)}" alt="${esc(data.identity.name)} avatar" style="${esc(getAvatarImageStyle(data.identity))}" />`;
+      }
+    }
+    if (proseEl) proseEl.innerHTML = renderMarkdown(override.content);
+    updateVoyageBar();
+  });
+</script>

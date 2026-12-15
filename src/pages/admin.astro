@@ -1,0 +1,4182 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandMark from '../components/BrandMark.astro';
+import { getStaticRepoBlogPosts } from '../lib/content-loader';
+import { safeJsonLd } from '../lib/sanitize';
+
+const repoBlogPosts = await getStaticRepoBlogPosts(false);
+---
+
+<BaseLayout
+  title="Control Station — Admin | thanhquan.dev"
+  description="Portfolio and blog content management studio."
+  canonicalPath="/admin/"
+  noindex={true}
+>
+  <main id="main-content">
+    <div id="admin-boot" class="adm-boot" aria-busy="true">
+      <span>Loading Control Station…</span>
+    </div>
+
+    <!-- ================================================================
+         LOGIN GATE (Container Doors + Control Station Card)
+         ================================================================ -->
+    <div id="admin-login-gate" class="gate-shell" hidden>
+      <div class="gate gl" aria-hidden="true"></div>
+      <div class="gate gr" aria-hidden="true"></div>
+
+      <div class="gate-card">
+        <div style="height: 12px; background: repeating-linear-gradient(135deg, #1B232B 0 10px, #C99700 10px 20px)" aria-hidden="true"></div>
+        <div class="gate-card-inner">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <BrandMark size={30} variant="favicon" />
+              <span class="stencil" style="font-size: 22px; font-weight: 800; line-height: 1">Thanh Quân</span>
+            </div>
+            <h1 style="margin: 0; font-size: 28px; font-weight: 800; line-height: 1.15; font-variation-settings: 'wdth' 88">
+              Enter Control Station
+            </h1>
+            <p style="margin: 0; color: var(--yard-muted)">
+              Sign in to update your profile, career ports, projects, and articles.
+            </p>
+          </div>
+
+          <div id="gate-unauthorized" hidden style="padding: 12px 14px; border-radius: 4px; background: #FCEBE8; border: 2px solid #A6402B; color: #6E2A1C; font-size: 14px; display: flex; flex-direction: column; gap: 8px">
+            <strong>Access denied</strong>
+            <span id="gate-unauthorized-msg">Signed-in account does not match the portfolio owner.</span>
+            <button type="button" id="btn-guest-signout" class="adm-btn adm-btn-danger" style="min-height: 36px; align-self: flex-start">Sign out</button>
+          </div>
+
+          <!-- Step 1: Credentials & SSO -->
+          <div id="login-step-1" style="display: flex; flex-direction: column; gap: 16px">
+            <div class="gate-sso-grid">
+              <button type="button" id="btn-github-login" class="btn btn-sso">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                </svg>
+                Continue with GitHub
+              </button>
+              <button type="button" id="btn-google-login" class="btn btn-sso btn-sso-light">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"></path>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"></path>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"></path>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"></path>
+                </svg>
+                Continue with Google
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--yard-muted)">
+              <span style="flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #B9C2C8 0 8px, transparent 8px 14px)"></span>
+              or use email
+              <span style="flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #B9C2C8 0 8px, transparent 8px 14px)"></span>
+            </div>
+
+            <form id="login-password-form" style="display: flex; flex-direction: column; gap: 14px">
+              <div class="field">
+                <label for="login-email">Email</label>
+                <input id="login-email" class="inp" type="email" required autocomplete="email" placeholder="you@thanhquan.dev" />
+              </div>
+              <div class="field">
+                <div style="display: flex; justify-content: space-between; align-items: baseline">
+                  <label for="login-password">Password</label>
+                  <button type="button" id="btn-forgot-pw" style="cursor: pointer; border: 0; background: none; padding: 0; color: var(--yard-link); font: inherit; font-size: 14px; text-decoration: underline">
+                    Forgot password?
+                  </button>
+                </div>
+                <input id="login-password" class="inp" type="password" autocomplete="current-password" placeholder="Enter password" />
+              </div>
+              <p id="login-error" style="margin: 0; font-size: 14px; color: #A6402B; min-height: 18px"></p>
+              <button type="submit" class="btn btn-ink" style="width: 100%">Sign in</button>
+              <button type="button" id="btn-magic-link" class="btn btn-line" style="width: 100%; min-height: 44px; font-size: 15px">
+                Send magic link to email
+              </button>
+            </form>
+
+            <p style="margin: 0; font-size: 13px; color: var(--yard-muted)">
+              Only authorized owner GitHub, Google, or email credentials can enter the Control Station.
+            </p>
+          </div>
+
+          <!-- Step 2: 2FA / TOTP OTP -->
+          <div id="login-step-2" hidden style="display: flex; flex-direction: column; gap: 16px">
+            <div class="field">
+              <label>Two-factor verification code</label>
+              <span style="font-size: 14px; color: var(--yard-muted)">
+                2FA is enabled for your account. Open your authenticator app and enter the 6-digit code.
+              </span>
+              <div class="otp" id="otp-inputs" role="group" aria-label="6-digit code">
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+                <input inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+              </div>
+            </div>
+            <p id="otp-error" style="margin: 0; font-size: 14px; color: #A6402B; min-height: 18px"></p>
+            <button type="button" id="btn-verify-otp" class="btn btn-ink" style="width: 100%">Verify &amp; enter station</button>
+            <button type="button" id="btn-otp-back" class="btn btn-text">Back to sign-in</button>
+          </div>
+
+          <a href="/" style="font-size: 15px">← Back to public site</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         CONTROL STATION DASHBOARD
+         ================================================================ -->
+    <div id="admin-studio" class="adm-shell" hidden>
+      <aside class="side">
+        <div aria-hidden="true" style="height: 8px; background: repeating-linear-gradient(135deg, #1B232B 0 8px, #C99700 8px 16px)"></div>
+        <div style="padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <BrandMark size={28} variant="favicon" />
+            <span class="stencil" style="font-size: 21px; font-weight: 800; color: #FFFFFF; line-height: 1">Thanh Quân</span>
+          </div>
+          <span style="font-size: 13px; color: #9AA5AD">Control Station · thanhquan.dev</span>
+          <span id="studio-mode-pill" class="pill draft" style="align-self: flex-start; margin-top: 6px; font-size: 12px; height: 24px">Local Draft</span>
+        </div>
+
+        <nav aria-label="Admin sections" id="admin-nav" style="padding: 6px 10px; display: flex; flex-direction: column; gap: 2px"></nav>
+
+        <div style="margin-top: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #2E3A43">
+          <a href="/" data-leave-guard style="color: #FFFFFF; font-size: 15px; font-weight: 600">View public site</a>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div id="side-avatar-box" style="width: 36px; height: 36px; border-radius: 4px; background: #3A4650; color: #C9D1D6; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0">
+              TQ
+            </div>
+            <div style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0">
+              <span id="side-owner-name" style="font-size: 14px; font-weight: 600; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Nguyễn Thanh Quân</span>
+              <span id="side-session-label" style="font-size: 12px; color: #9AA5AD"></span>
+              <button type="button" id="btn-signout" style="cursor: pointer; border: 0; background: none; padding: 0; text-align: left; font: inherit; font-size: 13px; color: #9AA5AD; text-decoration: underline">
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="adm-main">
+        <header class="adm-topbar">
+          <div style="display: flex; flex-direction: column; line-height: 1.25">
+            <span id="top-crumb" style="font-size: 13px; color: var(--yard-muted)">Admin / Overview</span>
+            <h1 id="top-title" style="margin: 0; font-size: 24px; font-weight: 800; font-variation-settings: 'wdth' 88">Overview</h1>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span id="save-indicator" style="font-size: 14px; font-weight: 600; color: #2F6B5E">All changes saved</span>
+            <button
+              type="button"
+              id="adm-theme-toggle"
+              class="adm-btn adm-btn-ghost adm-theme-btn"
+              aria-label="Switch to dark mode"
+              aria-pressed="false"
+              title="Toggle dark mode"
+            >
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </button>
+            <a class="adm-btn adm-btn-ghost" href="/" data-leave-guard>Preview</a>
+            <button type="button" id="btn-save-all" class="adm-btn adm-btn-ink">Save changes</button>
+          </div>
+        </header>
+
+        <div class="adm-body" id="admin-panel"></div>
+      </div>
+    </div>
+
+    <!-- Unsaved changes modal -->
+    <div id="unsaved-modal" class="adm-modal-back" hidden>
+      <div class="card" style="max-width: 440px; width: 100%; padding: 24px; border: 3px solid var(--yard-border-strong); box-shadow: 10px 10px 0 var(--yard-shadow)" role="dialog" aria-modal="true" aria-labelledby="unsaved-title">
+        <h2 id="unsaved-title" style="margin: 0 0 8px; font-size: 20px; font-weight: 800">Unsaved changes</h2>
+        <p style="margin: 0 0 18px; color: var(--yard-body); font-size: 15px">
+          You have unpublished edits. Leave without saving or publish before navigating away?
+        </p>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+          <button type="button" id="modal-stay" class="adm-btn adm-btn-ghost">Keep editing</button>
+          <button type="button" id="modal-discard" class="adm-btn adm-btn-danger">Discard &amp; leave</button>
+          <button type="button" id="modal-save-leave" class="adm-btn adm-btn-ink">Save &amp; leave</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avatar Viewer / Reposition / Zoom Modal -->
+    <div id="avatar-editor-modal" class="adm-modal-back" hidden>
+      <div class="card avatar-modal-card" role="dialog" aria-modal="true" aria-labelledby="avm-title">
+        <div class="ch">
+          <h2 id="avm-title" style="margin: 0; font-size: 19px; font-weight: 800">Crew ID Portrait · View &amp; Reposition</h2>
+          <button type="button" id="avm-close" class="adm-btn adm-btn-ghost" style="min-height: 36px; padding: 0 12px">Close</button>
+        </div>
+        <div class="cb avatar-modal-body">
+          <div class="avatar-stage-col">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
+              <span style="font-size: 13px; color: var(--yard-muted)" id="avm-drag-hint">Drag image to frame inside 4:5 Crew ID</span>
+              <button type="button" id="avm-full-toggle" class="adm-btn adm-btn-line" style="min-height: 32px; padding: 0 10px; font-size: 13px">Full view</button>
+            </div>
+            <div class="avatar-stage" id="avm-stage" title="Drag to reposition portrait">
+              <img id="avm-img" src="" alt="Portrait preview" draggable="false" />
+              <div class="avm-loading" id="avm-loading" hidden role="status" aria-live="polite">
+                <span class="avm-spinner" aria-hidden="true"></span>
+                <span id="avm-loading-text">Loading image...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="avatar-controls-col">
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <label for="avm-zoom">Zoom</label>
+                <span class="mono" style="font-size: 13px; font-weight: 700" id="avm-zoom-val">1.00×</span>
+              </div>
+              <input id="avm-zoom" type="range" min="1" max="2.5" step="0.05" value="1" class="adm-range" />
+            </div>
+
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <label for="avm-posx">Horizontal position (X)</label>
+                <span class="mono" style="font-size: 13px; font-weight: 700" id="avm-posx-val">50%</span>
+              </div>
+              <input id="avm-posx" type="range" min="0" max="100" step="1" value="50" class="adm-range" />
+            </div>
+
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <label for="avm-posy">Vertical position (Y)</label>
+                <span class="mono" style="font-size: 13px; font-weight: 700" id="avm-posy-val">50%</span>
+              </div>
+              <input id="avm-posy" type="range" min="0" max="100" step="1" value="50" class="adm-range" />
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px">
+              <button type="button" id="avm-reset" class="adm-btn adm-btn-ghost" style="min-height: 36px; padding: 0 12px">Reset center</button>
+              <button type="button" id="avm-upload" class="adm-btn adm-btn-line" style="min-height: 36px; padding: 0 12px">Upload new photo</button>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 14px; border-top: 1px solid #DCE2E5; display: flex; justify-content: flex-end; gap: 10px">
+              <button type="button" id="avm-cancel" class="adm-btn adm-btn-ghost">Cancel</button>
+              <button type="button" id="avm-apply" class="adm-btn adm-btn-ink">Apply position</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="admin-toast" class="toast" role="status" hidden>
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #9FD8B0"></span>
+      <span id="admin-toast-text"></span>
+    </div>
+  </main>
+</BaseLayout>
+
+<script type="application/json" id="repo-blog-data" set:html={safeJsonLd(repoBlogPosts)} />
+
+<script>
+  import {
+    CONTAINER_COLORS,
+    CONTAINER_PALETTE,
+    PROJECT_STATUS_OPTIONS,
+    defaultPortfolioData,
+    generateIsoContainerCode,
+    getAvatarImageStyle,
+    getImageFrameStyle,
+    getProjectStatusMeta,
+    mergePortfolioData,
+    normalizePortfolioData,
+    resolveAvatarUrl,
+    resolveCargoSkillColors,
+    type BlogPostItem,
+    type CaseStudy,
+    type Certification,
+    type ContainerColor,
+    type EducationItem,
+    type ExperienceItem,
+    type HighlightKind,
+    type ImageFrame,
+    type InfraGroup,
+    type OpenSourceHighlight,
+    type PortfolioData,
+    type PortStatus,
+    type Project,
+    type ProjectStatus,
+    type ShowcaseItem,
+    type ShowcaseKind,
+  } from '../data/portfolio';
+  import { formatDisplayDate, formatMonthRangePeriod, inferMonthRange, parseMonthToken } from '../lib/date-range';
+  import { formatReadingTimeLabel, mergeHybridBlogPosts, resolveTopicMeta } from '../lib/blog-hybrid';
+  import { renderMarkdown } from '../lib/markdown';
+  import { esc, hasPdfMagicBytes, safeHref, safeMediaSrc, validatePdfFile } from '../lib/sanitize';
+  import { parseSocialUrl, resolveIdentitySocials } from '../lib/socials';
+  import {
+    fileToBlob,
+    fileToDataUrl,
+    fileToRawDataUrl,
+    loadAdminData,
+    saveStored,
+  } from '../lib/store';
+  import {
+    getMfaStatus,
+    getSession,
+    getSessionLabel,
+    isOwnerSession,
+    isSupabaseConfigured,
+    onAuthChange,
+    publishRemote,
+    sendMagicLink,
+    sendPasswordReset,
+    signIn,
+    signInWithGitHub,
+    signInWithGoogle,
+    signOut,
+    uploadDocument,
+    uploadImage,
+    verifyTotpCode,
+  } from '../lib/supabase';
+
+  type SectionId = 'overview' | 'profile' | 'exp' | 'blueprints' | 'edu' | 'projects' | 'deck' | 'blog' | 'editor';
+
+  const NAV_ITEMS: { id: Exclude<SectionId, 'editor'>; label: string; color: string; title: string }[] = [
+    { id: 'overview', label: 'Overview', color: '#C9D1D6', title: 'Overview' },
+    { id: 'profile', label: 'Profile & Stack', color: '#24527A', title: 'Profile & Stack' },
+    { id: 'exp', label: 'Experience', color: '#C99700', title: 'Experience' },
+    { id: 'blueprints', label: 'Blueprints', color: '#1E6091', title: 'Architecture Blueprints' },
+    { id: 'edu', label: 'Education & Certs', color: '#2F6B5E', title: 'Education, Certs & Honors' },
+    { id: 'projects', label: 'Projects', color: '#A6402B', title: 'Projects' },
+    { id: 'deck', label: 'Broadcast & Mentoring Deck', color: '#4F6D3A', title: 'Broadcast & Mentoring Deck' },
+    { id: 'blog', label: 'Blog', color: '#6E4B7E', title: 'Articles' },
+  ];
+
+  const BLOG_TOPICS = ['Kubernetes', 'CI/CD', 'Automation', 'Projects', 'Observability'];
+
+  let stateData: PortfolioData = structuredClone(defaultPortfolioData);
+  let activeSection: SectionId = 'overview';
+  let activeExpIndex = 0;
+  let activeBlueprintIndex = 0;
+  let activeProjectIndex = 0;
+  let activeShowcaseIndex = 0;
+  let editingCertIndex: number | null = null;
+  let editingHighlightIndex: number | null = null;
+  let blogFilter: 'all' | 'pub' | 'draft' = 'all';
+  let editingPostSlug: string | null = null;
+  let editorMode: 'split' | 'write' | 'preview' = 'split';
+  let dirty = false;
+  let pendingMfaFactorId = '';
+  let pendingLeaveHref: string | null = null;
+  let toastTimer: number | undefined;
+  let studioLoadedUserId: string | null = null;
+  let authEvalInFlight = false;
+  let showAddSkillCatForm = false;
+  let newSkillCatColor: ContainerColor = 'navy';
+  let focusSkillCat: string | null = null;
+  const customBlogTopics: string[] = [];
+
+  function getAvailableBlogTopics(currentTopic?: string): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    const addTopic = (raw?: string) => {
+      const clean = String(raw || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(clean);
+    };
+    BLOG_TOPICS.forEach(addTopic);
+    customBlogTopics.forEach(addTopic);
+    const repo = ((window as any).__REPO_BLOG_POSTS__ || []) as BlogPostItem[];
+    repo.forEach((p) => addTopic(p.category));
+    (stateData.blog || []).forEach((p) => addTopic(p.category));
+    addTopic(currentTopic);
+    return out;
+  }
+
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const initialRepoPosts: BlogPostItem[] = (() => {
+    try {
+      return JSON.parse(document.getElementById('repo-blog-data')?.textContent || '[]') as BlogPostItem[];
+    } catch {
+      return [];
+    }
+  })();
+  (window as any).__REPO_BLOG_POSTS__ = initialRepoPosts;
+  const slugify = (s: string) =>
+    String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `post-${uid()}`;
+
+  const ICON_EDIT =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const ICON_TRASH =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+  const ICON_EYE =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const ICON_UP =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+  const ICON_DOWN =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  const bootEl = document.getElementById('admin-boot');
+  const loginGate = document.getElementById('admin-login-gate')!;
+  const studioEl = document.getElementById('admin-studio')!;
+  const navEl = document.getElementById('admin-nav')!;
+  const panelEl = document.getElementById('admin-panel')!;
+  const crumbEl = document.getElementById('top-crumb')!;
+  const titleEl = document.getElementById('top-title')!;
+  const saveIndEl = document.getElementById('save-indicator')!;
+  const modePillEl = document.getElementById('studio-mode-pill')!;
+
+  function showToast(msg: string) {
+    const toast = document.getElementById('admin-toast')!;
+    const txt = document.getElementById('admin-toast-text')!;
+    txt.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 2600);
+  }
+
+  function markDirty(val = true) {
+    dirty = val;
+    saveIndEl.textContent = dirty ? 'Unsaved changes' : 'All changes saved';
+    saveIndEl.style.color = dirty ? '#A6402B' : '#2F6B5E';
+  }
+
+  function logActivity(text: string, color: ContainerColor = 'navy') {
+    const today = new Date().toISOString().slice(0, 10);
+    const when = formatDisplayDate(today);
+    stateData.recentActivity = [
+      { id: uid(), text, when, color },
+      ...(stateData.recentActivity || []),
+    ].slice(0, 10);
+  }
+
+  async function persistAll(toastMessage = 'Saved changes') {
+    // Sync legacy social fields before publishing
+    stateData = normalizePortfolioData(stateData);
+    await saveStored(stateData);
+    if (isSupabaseConfigured) {
+      await publishRemote(stateData);
+    }
+    markDirty(false);
+    showToast(toastMessage);
+    renderSidebarAndChrome();
+  }
+
+  async function processAndUploadImage(file: File, folder: string, maxDim = 1400): Promise<string> {
+    const isGif = file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif');
+    if (isSupabaseConfigured) {
+      if (isGif) {
+        await fileToRawDataUrl(file); // validates magic bytes
+        return uploadImage(file, folder, { ext: 'gif', contentType: 'image/gif' });
+      }
+      const { blob, ext, contentType } = await fileToBlob(file, maxDim, 0.86);
+      return uploadImage(blob, folder, { ext, contentType });
+    }
+    if (isGif) {
+      return fileToRawDataUrl(file);
+    }
+    return fileToDataUrl(file, maxDim, 0.86);
+  }
+
+  // =========================================================================
+  // AUTH GATE LOGIC (ZERO-FLICKER INITIALIZATION)
+  // =========================================================================
+  async function evaluateAuthState() {
+    if (authEvalInFlight) return;
+    authEvalInFlight = true;
+    try {
+      if (!isSupabaseConfigured) {
+        if (bootEl) bootEl.hidden = true;
+        document.body.classList.remove('yard-dark-page');
+        loginGate.hidden = true;
+        studioEl.hidden = false;
+        modePillEl.textContent = 'Local Draft Mode';
+        modePillEl.className = 'pill draft';
+        if (studioLoadedUserId !== '__local__') {
+          const loaded = await loadAdminData();
+          stateData = loaded.data;
+          markDirty(loaded.fromDraft);
+          studioLoadedUserId = '__local__';
+          renderStudio();
+        }
+        return;
+      }
+
+      const session = await getSession();
+      const unauthorizedBox = document.getElementById('gate-unauthorized')!;
+      const step1 = document.getElementById('login-step-1')!;
+      const step2 = document.getElementById('login-step-2')!;
+
+      if (!session) {
+        studioLoadedUserId = null;
+        if (bootEl) bootEl.hidden = true;
+        document.body.classList.add('yard-dark-page');
+        loginGate.hidden = false;
+        studioEl.hidden = true;
+        unauthorizedBox.hidden = true;
+        step1.hidden = false;
+        step2.hidden = true;
+        return;
+      }
+
+      if (!isOwnerSession(session)) {
+        studioLoadedUserId = null;
+        if (bootEl) bootEl.hidden = true;
+        document.body.classList.add('yard-dark-page');
+        loginGate.hidden = false;
+        studioEl.hidden = true;
+        unauthorizedBox.hidden = false;
+        const msg = document.getElementById('gate-unauthorized-msg');
+        if (msg) {
+          msg.textContent = `Signed in as ${getSessionLabel(session)}, which is not authorized for Control Station access.`;
+        }
+        step1.hidden = false;
+        step2.hidden = true;
+        return;
+      }
+
+      try {
+        const mfa = await getMfaStatus();
+        if (mfa.requiresMfa) {
+          studioLoadedUserId = null;
+          if (bootEl) bootEl.hidden = true;
+          document.body.classList.add('yard-dark-page');
+          loginGate.hidden = false;
+          studioEl.hidden = true;
+          unauthorizedBox.hidden = true;
+          const loginErrEl = document.getElementById('login-error');
+          if (mfa.factorId) {
+            pendingMfaFactorId = mfa.factorId;
+            step1.hidden = true;
+            step2.hidden = false;
+            if (loginErrEl) loginErrEl.textContent = '';
+            (document.querySelector('#otp-inputs input') as HTMLInputElement | null)?.focus();
+          } else {
+            pendingMfaFactorId = '';
+            step1.hidden = false;
+            step2.hidden = true;
+            if (loginErrEl) {
+              loginErrEl.style.color = '#A6402B';
+              loginErrEl.textContent = 'Account requires MFA verification, but no supported TOTP factor was found.';
+            }
+          }
+          return;
+        }
+      } catch (err: any) {
+        studioLoadedUserId = null;
+        if (bootEl) bootEl.hidden = true;
+        document.body.classList.add('yard-dark-page');
+        loginGate.hidden = false;
+        studioEl.hidden = true;
+        unauthorizedBox.hidden = true;
+        step1.hidden = false;
+        step2.hidden = true;
+        const loginErrEl = document.getElementById('login-error');
+        if (loginErrEl) {
+          loginErrEl.style.color = '#A6402B';
+          loginErrEl.textContent = err?.message || 'Unable to verify MFA status.';
+        }
+        return;
+      }
+
+      if (bootEl) bootEl.hidden = true;
+      document.body.classList.remove('yard-dark-page');
+      loginGate.hidden = true;
+      studioEl.hidden = false;
+      modePillEl.textContent = 'Supabase Live';
+      modePillEl.className = 'pill pub';
+      const lblEl = document.getElementById('side-session-label');
+      if (lblEl) lblEl.textContent = getSessionLabel(session);
+
+      if (studioLoadedUserId !== session.user.id) {
+        const loaded = await loadAdminData();
+        stateData = loaded.data;
+        markDirty(loaded.fromDraft);
+        studioLoadedUserId = session.user.id;
+        renderStudio();
+      }
+    } finally {
+      authEvalInFlight = false;
+    }
+  }
+
+  // Login interactions
+  const loginErr = document.getElementById('login-error')!;
+  const otpErr = document.getElementById('otp-error')!;
+
+  document.getElementById('btn-github-login')?.addEventListener('click', () => {
+    signInWithGitHub().catch((err) => {
+      loginErr.textContent = err.message;
+    });
+  });
+
+  document.getElementById('btn-google-login')?.addEventListener('click', () => {
+    signInWithGoogle().catch((err) => {
+      loginErr.textContent = err.message;
+    });
+  });
+
+  document.getElementById('btn-guest-signout')?.addEventListener('click', () => {
+    signOut().then(() => evaluateAuthState());
+  });
+
+  document.getElementById('login-password-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginErr.textContent = '';
+    const email = (document.getElementById('login-email') as HTMLInputElement).value.trim();
+    const password = (document.getElementById('login-password') as HTMLInputElement).value;
+    if (!email || !password) {
+      loginErr.textContent = 'Enter both email and password, or use Magic Link below.';
+      return;
+    }
+    try {
+      const mfa = await signIn(email, password);
+      if (mfa.requiresMfa && mfa.factorId) {
+        pendingMfaFactorId = mfa.factorId;
+      }
+      await evaluateAuthState();
+    } catch (err: any) {
+      loginErr.textContent = err?.message || 'Sign-in failed.';
+    }
+  });
+
+  document.getElementById('btn-magic-link')?.addEventListener('click', async () => {
+    loginErr.textContent = '';
+    const email = (document.getElementById('login-email') as HTMLInputElement).value.trim();
+    if (!email) {
+      loginErr.textContent = 'Enter your email address first.';
+      return;
+    }
+    try {
+      await sendMagicLink(email);
+      loginErr.style.color = '#2F6B5E';
+      loginErr.textContent = 'Magic link sent — check your inbox.';
+    } catch (err: any) {
+      loginErr.style.color = '#A6402B';
+      loginErr.textContent = err?.message || 'Failed to send magic link.';
+    }
+  });
+
+  document.getElementById('btn-forgot-pw')?.addEventListener('click', async () => {
+    loginErr.textContent = '';
+    const email = (document.getElementById('login-email') as HTMLInputElement).value.trim();
+    if (!email) {
+      loginErr.textContent = 'Enter your email address first to reset your password.';
+      return;
+    }
+    try {
+      await sendPasswordReset(email);
+      loginErr.style.color = '#2F6B5E';
+      loginErr.textContent = 'Password reset link sent to your email.';
+    } catch (err: any) {
+      loginErr.style.color = '#A6402B';
+      loginErr.textContent = err?.message || 'Unable to send password reset.';
+    }
+  });
+
+  // 6-digit OTP inputs behavior
+  const otpInputs = Array.from(document.querySelectorAll<HTMLInputElement>('#otp-inputs input'));
+  otpInputs.forEach((inp, idx) => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      if (inp.value && idx < otpInputs.length - 1) {
+        otpInputs[idx + 1].focus();
+      }
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !inp.value && idx > 0) {
+        otpInputs[idx - 1].focus();
+      }
+    });
+    inp.addEventListener('paste', (e) => {
+      const txt = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+      if (txt.length > 0) {
+        e.preventDefault();
+        txt.split('').forEach((ch, j) => {
+          if (otpInputs[j]) otpInputs[j].value = ch;
+        });
+        otpInputs[Math.min(txt.length, 5)].focus();
+      }
+    });
+  });
+
+  document.getElementById('btn-verify-otp')?.addEventListener('click', async () => {
+    otpErr.textContent = '';
+    const code = otpInputs.map((i) => i.value).join('');
+    try {
+      await verifyTotpCode(pendingMfaFactorId, code);
+      await evaluateAuthState();
+    } catch (err: any) {
+      otpErr.textContent = err?.message || 'Verification failed.';
+    }
+  });
+
+  document.getElementById('btn-otp-back')?.addEventListener('click', async () => {
+    await signOut();
+    await evaluateAuthState();
+  });
+
+  onAuthChange((event) => {
+    if (studioLoadedUserId && (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED')) {
+      return;
+    }
+    if (event === 'SIGNED_OUT') {
+      studioLoadedUserId = null;
+    }
+    evaluateAuthState();
+  });
+
+  // =========================================================================
+  // STUDIO CHROME, SAVE, SIGN OUT & UNSAVED GUARD
+  // =========================================================================
+  function renderSidebarAndChrome() {
+    const secKey = activeSection === 'editor' ? 'blog' : activeSection;
+    const cur = NAV_ITEMS.find((n) => n.id === secKey) || NAV_ITEMS[0];
+
+    if (navEl.children.length === 0) {
+      navEl.innerHTML = NAV_ITEMS.map(
+        (n) => `
+          <button type="button" class="navbtn" data-nav="${n.id}">
+            <span class="sw" style="background-color: ${n.color}"></span>
+            ${esc(n.label)}
+          </button>
+        `,
+      ).join('');
+    }
+    navEl.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((btn) => {
+      const active = btn.dataset.nav === secKey;
+      btn.classList.toggle('on', active);
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+
+    crumbEl.textContent = activeSection === 'editor' ? 'Admin / Blog / Editor' : `Admin / ${cur.title}`;
+    titleEl.textContent = activeSection === 'editor' ? 'Write Article' : cur.title;
+
+    const sideName = document.getElementById('side-owner-name');
+    if (sideName) sideName.textContent = stateData.identity.name;
+
+    const sideAvatar = document.getElementById('side-avatar-box');
+    const av = resolveAvatarUrl(stateData);
+    if (sideAvatar) {
+      const imgStyle = getAvatarImageStyle(stateData.identity);
+      const existingImg = sideAvatar.querySelector<HTMLImageElement>('img');
+      if (av) {
+        if (existingImg && existingImg.getAttribute('src') === av) {
+          existingImg.setAttribute('style', `width: 100%; height: 100%; object-fit: cover; ${imgStyle}`);
+        } else {
+          sideAvatar.innerHTML = `<img src="${esc(av)}" alt="" style="width: 100%; height: 100%; object-fit: cover; ${esc(imgStyle)}" />`;
+        }
+      } else {
+        sideAvatar.textContent = stateData.identity.name
+          .trim()
+          .split(/\s+/)
+          .slice(-2)
+          .map((w) => w[0] || '')
+          .join('')
+          .toUpperCase() || 'TQ';
+      }
+    }
+  }
+
+  navEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-nav]');
+    if (!btn) return;
+    activeSection = btn.dataset.nav as SectionId;
+    renderStudio();
+  });
+
+  const ADM_THEME_KEY = 'tq-color-mode';
+  const admThemeBtn = document.getElementById('adm-theme-toggle') as HTMLButtonElement | null;
+  function syncAdmThemeButton(mode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light') {
+    if (!admThemeBtn) return;
+    const isDark = mode === 'dark';
+    admThemeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    admThemeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    admThemeBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  function applyAdmColorMode(mode: 'light' | 'dark', persist = true) {
+    document.documentElement.setAttribute('data-theme', mode);
+    if (!document.documentElement.hasAttribute('data-dark-page')) {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', mode === 'dark' ? '#0F151B' : '#E8ECEE');
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(ADM_THEME_KEY, mode);
+      } catch {}
+    }
+    syncAdmThemeButton(mode);
+    window.dispatchEvent(new CustomEvent('tq:theme-change', { detail: { theme: mode } }));
+  }
+  syncAdmThemeButton();
+  admThemeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyAdmColorMode(isDark ? 'light' : 'dark', true);
+  });
+  window.addEventListener('tq:theme-change', (e) => {
+    const next = (e as CustomEvent<{ theme?: string }>).detail?.theme;
+    if (next === 'dark' || next === 'light') syncAdmThemeButton(next);
+  });
+
+  document.getElementById('btn-save-all')?.addEventListener('click', async () => {
+    try {
+      await persistAll(isSupabaseConfigured ? 'Published changes to Supabase' : 'Saved local draft');
+    } catch (err: any) {
+      showToast(`Error: ${err?.message || 'Save failed'}`);
+    }
+  });
+
+  document.getElementById('btn-signout')?.addEventListener('click', async () => {
+    if (dirty) {
+      pendingLeaveHref = '__SIGNOUT__';
+      document.getElementById('unsaved-modal')!.hidden = false;
+      return;
+    }
+    await signOut();
+    await evaluateAuthState();
+  });
+
+  // Unsaved leave guard
+  window.addEventListener('beforeunload', (e) => {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[data-leave-guard]');
+    if (!link || !dirty) return;
+    e.preventDefault();
+    pendingLeaveHref = link.href;
+    document.getElementById('unsaved-modal')!.hidden = false;
+  });
+
+  document.getElementById('modal-stay')?.addEventListener('click', () => {
+    pendingLeaveHref = null;
+    document.getElementById('unsaved-modal')!.hidden = true;
+  });
+
+  document.getElementById('modal-discard')?.addEventListener('click', async () => {
+    document.getElementById('unsaved-modal')!.hidden = true;
+    markDirty(false);
+    const dest = pendingLeaveHref;
+    pendingLeaveHref = null;
+    if (dest === '__SIGNOUT__') {
+      await signOut();
+      await evaluateAuthState();
+    } else if (dest) {
+      window.location.href = dest;
+    }
+  });
+
+  document.getElementById('modal-save-leave')?.addEventListener('click', async () => {
+    try {
+      await persistAll('Saved changes');
+      document.getElementById('unsaved-modal')!.hidden = true;
+      const dest = pendingLeaveHref;
+      pendingLeaveHref = null;
+      if (dest === '__SIGNOUT__') {
+        await signOut();
+        await evaluateAuthState();
+      } else if (dest) {
+        window.location.href = dest;
+      }
+    } catch (err: any) {
+      showToast(`Error: ${err?.message || 'Save failed'}`);
+    }
+  });
+
+  // =========================================================================
+  // HYBRID BLOG HELPERS FOR ADMIN
+  // =========================================================================
+  function getAllAdminPosts(): BlogPostItem[] {
+    const repo = ((window as any).__REPO_BLOG_POSTS__ || []) as BlogPostItem[];
+    return mergeHybridBlogPosts(repo, stateData.blog, { includeDrafts: true });
+  }
+
+  function ensureEditablePost(slug: string): BlogPostItem {
+    let existing = stateData.blog.find((p) => p.slug === slug);
+    if (!existing) {
+      const fromRepo = getAllAdminPosts().find((p) => p.slug === slug);
+      existing = fromRepo
+        ? { ...structuredClone(fromRepo), source: 'cms' }
+        : {
+            id: slug,
+            slug,
+            title: 'Untitled Article',
+            description: '',
+            pubDate: new Date().toISOString().slice(0, 10),
+            category: 'Kubernetes',
+            tags: [],
+            draft: true,
+            pinned: false,
+            content: '## Overview\n\nWrite your engineering notes here.',
+            source: 'cms',
+          };
+      stateData.blog = [existing, ...stateData.blog];
+    }
+    return existing;
+  }
+
+  // =========================================================================
+  // RENDERERS PER SECTION
+  // =========================================================================
+  function renderStudio() {
+    renderSidebarAndChrome();
+    if (activeSection === 'overview') renderOverview();
+    else if (activeSection === 'profile') renderProfile();
+    else if (activeSection === 'exp') renderExperience();
+    else if (activeSection === 'blueprints') renderBlueprints();
+    else if (activeSection === 'edu') renderEducationAndCerts();
+    else if (activeSection === 'projects') renderProjects();
+    else if (activeSection === 'deck') renderBroadcastDeck();
+    else if (activeSection === 'blog') renderBlogList();
+    else if (activeSection === 'editor') renderBlogEditor();
+  }
+
+  function renderOverview() {
+    const allPosts = getAllAdminPosts();
+    const pubCount = allPosts.filter((p) => !p.draft).length;
+    const draftCount = allPosts.filter((p) => p.draft).length;
+    const counts = [
+      { n: pubCount, label: 'published posts', color: '#6E4B7E', go: 'blog' },
+      { n: draftCount, label: 'drafts', color: '#C99700', go: 'blog' },
+      { n: stateData.projects.length, label: 'projects', color: '#A6402B', go: 'projects' },
+      { n: stateData.certifications.length, label: 'certifications', color: '#2F6B5E', go: 'edu' },
+    ];
+
+    const activity = (stateData.recentActivity || []).slice(0, 5);
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-direction: column; gap: 24px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+          ${counts
+            .map(
+              (k) => `
+            <button type="button" class="card" data-jump="${k.go}" style="cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 18px; font: inherit; color: var(--yard-ink); text-align: left">
+              <span style="width: 10px; align-self: stretch; border-radius: 1px; background-color: ${k.color}; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 5px)"></span>
+              <span style="display: flex; flex-direction: column">
+                <span class="stencil" style="font-size: 34px; font-weight: 800; line-height: 1">${k.n}</span>
+                <span style="font-size: 14px; color: var(--yard-muted)">${esc(k.label)}</span>
+              </span>
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+          <div class="card" style="flex: 1.6 1 480px; min-width: 0">
+            <div class="ch"><h3>Recent activity</h3></div>
+            <div>
+              ${
+                activity.length > 0
+                  ? activity
+                      .map((a) => {
+                        const pal = CONTAINER_PALETTE[a.color] || CONTAINER_PALETTE.navy;
+                        return `
+                    <div style="display: flex; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--yard-line)">
+                      <span style="width: 10px; height: 10px; margin-top: 6px; border-radius: 1px; flex: 0 0 auto; background: ${pal.bg}"></span>
+                      <span style="display: flex; flex-direction: column; min-width: 0">
+                        <span style="font-size: 15px">${esc(a.text)}</span>
+                        <span style="font-size: 13px; color: var(--yard-muted)">${esc(a.when)}</span>
+                      </span>
+                    </div>
+                  `;
+                      })
+                      .join('')
+                  : '<div class="cb text-muted">No recent activity yet.</div>'
+              }
+            </div>
+          </div>
+
+          <div class="card" style="flex: 1 1 320px; min-width: 0">
+            <div class="ch"><h3>Quick actions</h3></div>
+            <div class="cb" style="display: flex; flex-direction: column; gap: 10px">
+              <button type="button" id="qa-new-post" class="adm-btn adm-btn-ink" style="justify-content: flex-start">Write new article</button>
+              <button type="button" data-jump="exp" class="adm-btn adm-btn-line" style="justify-content: flex-start">Update career voyage</button>
+              <button type="button" data-jump="profile" class="adm-btn adm-btn-line" style="justify-content: flex-start">Change profile avatar</button>
+              <button type="button" data-jump="projects" class="adm-btn adm-btn-line" style="justify-content: flex-start">Manage project containers</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <h3>JSON Backup &amp; Portability</h3>
+            <span style="font-size: 14px; color: var(--yard-muted)">Export full snapshot or import full/partial JSON update</span>
+          </div>
+          <div class="cb" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+            <button type="button" id="btn-export-json" class="adm-btn adm-btn-line">Export JSON</button>
+            <label class="adm-btn adm-btn-line" style="cursor: pointer">
+              Import JSON
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSection = btn.dataset.jump as SectionId;
+        renderStudio();
+      });
+    });
+
+    document.getElementById('qa-new-post')?.addEventListener('click', () => {
+      createNewBlogPostAndEdit();
+    });
+
+    document.getElementById('btn-export-json')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(stateData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `thanhquan-portfolio-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Exported JSON snapshot');
+    });
+
+    document.getElementById('input-import-json')?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const hasKnownSection = Boolean(
+          parsed &&
+            typeof parsed === 'object' &&
+            (parsed.identity ||
+              parsed.skills ||
+              parsed.experience ||
+              parsed.projects ||
+              parsed.education ||
+              parsed.certifications ||
+              parsed.caseStudies ||
+              parsed.showcases ||
+              parsed.portInfra ||
+              parsed.highlights ||
+              parsed.blog),
+        );
+        if (!hasKnownSection) {
+          throw new Error('Invalid portfolio JSON file.');
+        }
+
+        // When importing a partial or text-only JSON update, preserve existing logos/media on matched experience items
+        const nextOverride = { ...parsed } as Partial<PortfolioData>;
+        if (Array.isArray(parsed.experience)) {
+          nextOverride.experience = parsed.experience.map((incoming: Partial<ExperienceItem>, idx: number) => {
+            const match =
+              stateData.experience.find((cur) => incoming.id && cur.id === incoming.id) ||
+              stateData.experience.find(
+                (cur) =>
+                  incoming.company &&
+                  cur.company.trim().toLowerCase() === String(incoming.company).trim().toLowerCase(),
+              ) ||
+              (parsed.experience.length === 1 && stateData.experience.length === 1 ? stateData.experience[0] : undefined) ||
+              stateData.experience[idx];
+
+            if (!match) return incoming as ExperienceItem;
+            return {
+              ...incoming,
+              companyLogo: incoming.companyLogo || match.companyLogo,
+              companyLogoFrame: incoming.companyLogoFrame ?? match.companyLogoFrame,
+              companyUrl: incoming.companyUrl || match.companyUrl,
+              media: Array.isArray(incoming.media) && incoming.media.length > 0 ? incoming.media : match.media,
+            } as ExperienceItem;
+          });
+        }
+
+        stateData = mergePortfolioData(stateData, nextOverride);
+        markDirty(true);
+        logActivity('Imported JSON portfolio update', 'teal');
+        renderStudio();
+        showToast('Imported JSON — click Save changes to publish');
+      } catch (err: any) {
+        showToast(`Import error: ${err?.message || 'Invalid JSON'}`);
+      }
+    });
+  }
+
+  // =========================================================================
+  // UNIVERSAL MEDIA VIEWER, REPOSITION & ZOOM MODAL + CUSTOM SELECT HELPERS
+  // =========================================================================
+  interface CustomSelectOption {
+    value: string;
+    label: string;
+    color?: string;
+  }
+
+  function renderCustomSelect(opts: {
+    id?: string;
+    dataAttr?: string;
+    value: string;
+    ariaLabel: string;
+    options: CustomSelectOption[];
+    creatable?: { placeholder: string; buttonLabel?: string };
+  }): string {
+    const selected = opts.options.find((o) => o.value === opts.value) || opts.options[0];
+    const selAttrs = [
+      opts.id ? `id="${esc(opts.id)}"` : '',
+      opts.dataAttr || '',
+      'class="adm-select-native"',
+      'tabindex="-1"',
+      'aria-hidden="true"',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const checkSvg =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    const chevronSvg =
+      '<svg class="adm-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    return `
+      <div class="adm-select" data-adm-select>
+        <select ${selAttrs}>
+          ${opts.options
+            .map((o) => `<option value="${esc(o.value)}" ${o.value === selected?.value ? 'selected' : ''}>${esc(o.label)}</option>`)
+            .join('')}
+        </select>
+        <button type="button" class="adm-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(opts.ariaLabel)}">
+          <span class="adm-select-val">
+            ${selected?.color ? `<span class="adm-select-dot" style="background: ${esc(selected.color)}"></span>` : ''}
+            <span>${esc(selected?.label || opts.value)}</span>
+          </span>
+          ${chevronSvg}
+        </button>
+        <div class="adm-select-menu" role="listbox" aria-label="${esc(opts.ariaLabel)}" hidden>
+          <div class="adm-select-list">
+            ${opts.options
+              .map((o) => {
+                const isSel = o.value === selected?.value;
+                return `
+                  <button type="button" class="adm-select-opt ${isSel ? 'is-selected' : ''}" role="option" aria-selected="${isSel ? 'true' : 'false'}" data-opt-value="${esc(o.value)}" data-opt-label="${esc(o.label)}" data-opt-color="${esc(o.color || '')}">
+                    <span class="adm-select-opt-left">
+                      ${o.color ? `<span class="adm-select-dot" style="background: ${esc(o.color)}"></span>` : ''}
+                      <span>${esc(o.label)}</span>
+                    </span>
+                    ${isSel ? checkSvg : ''}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          ${
+            opts.creatable
+              ? `
+            <div class="adm-select-create">
+              <input type="text" class="adm-select-create-inp" placeholder="${esc(opts.creatable.placeholder)}" aria-label="${esc(opts.creatable.placeholder)}" />
+              <button type="button" class="adm-select-create-btn">${esc(opts.creatable.buttonLabel || '+ Add')}</button>
+            </div>
+          `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function closeAllCustomSelects(except?: HTMLElement | null) {
+    document.querySelectorAll<HTMLElement>('[data-adm-select].open').forEach((wrap) => {
+      if (except && wrap === except) return;
+      wrap.classList.remove('open');
+      wrap.querySelector<HTMLButtonElement>('.adm-select-trigger')?.setAttribute('aria-expanded', 'false');
+      const menu = wrap.querySelector<HTMLElement>('.adm-select-menu');
+      if (menu) menu.hidden = true;
+    });
+  }
+
+  function wireCustomSelects(root: HTMLElement, onCreateTopic?: (topic: string) => void) {
+    root.querySelectorAll<HTMLElement>('[data-adm-select]').forEach((wrap) => {
+      const nativeSel = wrap.querySelector<HTMLSelectElement>('select.adm-select-native');
+      const trigger = wrap.querySelector<HTMLButtonElement>('.adm-select-trigger');
+      const menu = wrap.querySelector<HTMLElement>('.adm-select-menu');
+      if (!nativeSel || !trigger || !menu) return;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !wrap.classList.contains('open');
+        closeAllCustomSelects(wrap);
+        wrap.classList.toggle('open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        menu.hidden = !willOpen;
+        if (willOpen) {
+          menu.querySelector<HTMLButtonElement>('.adm-select-opt.is-selected')?.scrollIntoView({ block: 'nearest' });
+        }
+      });
+
+      wrap.querySelectorAll<HTMLButtonElement>('.adm-select-opt').forEach((optBtn) => {
+        optBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const val = optBtn.dataset.optValue || '';
+          const lbl = optBtn.dataset.optLabel || val;
+          const col = optBtn.dataset.optColor || '';
+          nativeSel.value = val;
+
+          const valEl = trigger.querySelector<HTMLElement>('.adm-select-val');
+          if (valEl) {
+            valEl.innerHTML = `${col ? `<span class="adm-select-dot" style="background: ${esc(col)}"></span>` : ''}<span>${esc(lbl)}</span>`;
+          }
+          wrap.querySelectorAll<HTMLButtonElement>('.adm-select-opt').forEach((b) => {
+            const on = b === optBtn;
+            b.classList.toggle('is-selected', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            const oldCheck = b.querySelector('svg');
+            if (!on && oldCheck) oldCheck.remove();
+            if (on && !oldCheck) {
+              b.insertAdjacentHTML(
+                'beforeend',
+                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+              );
+            }
+          });
+          closeAllCustomSelects();
+          nativeSel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+
+      const createInp = wrap.querySelector<HTMLInputElement>('.adm-select-create-inp');
+      const createBtn = wrap.querySelector<HTMLButtonElement>('.adm-select-create-btn');
+      const handleCreate = () => {
+        const raw = createInp?.value.trim() || '';
+        if (!raw || !onCreateTopic) return;
+        closeAllCustomSelects();
+        onCreateTopic(raw);
+      };
+      createInp?.addEventListener('click', (e) => e.stopPropagation());
+      createInp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          handleCreate();
+        } else if (e.key === 'Escape') {
+          e.stopPropagation();
+          closeAllCustomSelects();
+        }
+      });
+      createBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handleCreate();
+      });
+    });
+  }
+
+  document.addEventListener('click', () => closeAllCustomSelects());
+
+  interface MediaEditorOptions {
+    title: string;
+    src: string;
+    alt: string;
+    aspect: '4 / 5' | '1 / 1' | '16 / 9' | '16 / 6';
+    fit: 'cover' | 'contain';
+    frame?: Partial<ImageFrame> | null;
+    onUploadClick: () => void;
+    onApply: (frame: ImageFrame) => void;
+  }
+
+  function renderFramedDropZone(opts: {
+    src: string;
+    alt: string;
+    mediaKey: string;
+    fit: 'cover' | 'contain';
+    frame?: Partial<ImageFrame> | null;
+    placeholder: string;
+    inputAttrs: string;
+    clearAttrs: string;
+    clearLabel: string;
+    wrapStyle: string;
+  }): string {
+    const cleanSrc = safeMediaSrc(opts.src);
+    if (cleanSrc) {
+      const styleStr = `${getImageFrameStyle(opts.frame, opts.fit)}${opts.fit === 'contain' ? '; padding: 6px; box-sizing: border-box' : ''}`;
+      return `
+        <div class="img-drop-wrap" style="${opts.wrapStyle}">
+          <button type="button" class="img-drop img-drop-reposition" style="width: 100%; height: 100%" data-open-media="${esc(opts.mediaKey)}" aria-label="View or reposition ${esc(opts.alt)}">
+            <img src="${esc(cleanSrc)}" alt="${esc(opts.alt)}" style="${esc(styleStr)}" />
+            <span class="img-drop-hint">Reposition</span>
+          </button>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" ${opts.inputAttrs} hidden />
+          <button type="button" class="img-drop-clear" ${opts.clearAttrs} title="${esc(opts.clearLabel)}" aria-label="${esc(opts.clearLabel)}">×</button>
+        </div>
+      `;
+    }
+    return `
+      <div class="img-drop-wrap" style="${opts.wrapStyle}">
+        <label class="img-drop" style="width: 100%; height: 100%">
+          <span style="font-size: 12.5px; padding: 6px">${opts.placeholder}</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" ${opts.inputAttrs} hidden />
+        </label>
+      </div>
+    `;
+  }
+
+  const avmEl = document.getElementById('avatar-editor-modal');
+  const avmTitle = document.getElementById('avm-title');
+  const avmImg = document.getElementById('avm-img') as HTMLImageElement | null;
+  const avmStage = document.getElementById('avm-stage');
+  const avmZoom = document.getElementById('avm-zoom') as HTMLInputElement | null;
+  const avmPosX = document.getElementById('avm-posx') as HTMLInputElement | null;
+  const avmPosY = document.getElementById('avm-posy') as HTMLInputElement | null;
+  const avmZoomVal = document.getElementById('avm-zoom-val');
+  const avmPosXVal = document.getElementById('avm-posx-val');
+  const avmPosYVal = document.getElementById('avm-posy-val');
+  const avmFullBtn = document.getElementById('avm-full-toggle') as HTMLButtonElement | null;
+  const avmDragHint = document.getElementById('avm-drag-hint');
+  const avmLoadingEl = document.getElementById('avm-loading');
+  const avmLoadingText = document.getElementById('avm-loading-text');
+  const avmResetBtn = document.getElementById('avm-reset') as HTMLButtonElement | null;
+  const avmApplyBtn = document.getElementById('avm-apply') as HTMLButtonElement | null;
+
+  let avmX = 50;
+  let avmY = 50;
+  let avmZ = 1;
+  let avmAspect: '4 / 5' | '1 / 1' | '16 / 9' | '16 / 6' = '4 / 5';
+  let avmFit: 'cover' | 'contain' = 'cover';
+  let avmFullMode = false;
+  let avmDragging = false;
+  let avmLoadToken = 0;
+  let avmStartClientX = 0;
+  let avmStartClientY = 0;
+  let avmStartX = 50;
+  let avmStartY = 50;
+  let activeMediaOpts: MediaEditorOptions | null = null;
+
+  function setAvmLoading(loading: boolean, message = 'Loading image...') {
+    if (avmStage) avmStage.classList.toggle('is-loading', loading);
+    if (avmLoadingEl) avmLoadingEl.hidden = !loading;
+    if (avmLoadingText && message) avmLoadingText.textContent = message;
+    const disableControls = Boolean(loading);
+    if (avmZoom) avmZoom.disabled = disableControls;
+    if (avmPosX) avmPosX.disabled = disableControls;
+    if (avmPosY) avmPosY.disabled = disableControls;
+    if (avmResetBtn) avmResetBtn.disabled = disableControls;
+    if (avmApplyBtn) avmApplyBtn.disabled = disableControls;
+    if (avmFullBtn) avmFullBtn.disabled = disableControls;
+  }
+
+  function hydrateDropZoneLoadingStates(root: HTMLElement) {
+    root.querySelectorAll<HTMLImageElement>('.img-drop-wrap img, .avatar-preview-frame img').forEach((img) => {
+      const wrap = img.closest<HTMLElement>('.img-drop-wrap, .avatar-preview-frame');
+      if (!wrap) return;
+      const done = () => wrap.classList.remove('is-img-loading');
+      if (img.complete && img.naturalWidth > 0) {
+        done();
+        return;
+      }
+      wrap.classList.add('is-img-loading');
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
+  }
+
+  async function runImageUpload(
+    file: File,
+    folder: string,
+    maxDim: number,
+    inputEl: HTMLInputElement | null,
+    label: string,
+  ): Promise<string> {
+    const wrap =
+      inputEl?.closest<HTMLElement>('.img-drop-wrap, .avatar-preview-frame') ||
+      (inputEl?.id === 'input-avatar-file' ? document.getElementById('btn-open-avatar-modal') : null);
+    let veil: HTMLDivElement | null = null;
+    if (wrap) {
+      wrap.classList.add('is-uploading');
+      veil = document.createElement('div');
+      veil.className = 'img-drop-loading-veil';
+      veil.setAttribute('role', 'status');
+      veil.innerHTML = `<span class="avm-spinner" aria-hidden="true"></span><span>Uploading...</span>`;
+      wrap.appendChild(veil);
+    }
+    if (avmEl && !avmEl.hidden) {
+      avmLoadToken++;
+      setAvmLoading(true, label);
+    }
+    showToast(label);
+    try {
+      return await processAndUploadImage(file, folder, maxDim);
+    } catch (err) {
+      if (avmEl && !avmEl.hidden) setAvmLoading(false);
+      throw err;
+    } finally {
+      wrap?.classList.remove('is-uploading');
+      veil?.remove();
+      if (inputEl) inputEl.value = '';
+    }
+  }
+
+  function syncAvmPreview() {
+    if (avmZoom) avmZoom.value = String(avmZ);
+    if (avmPosX) avmPosX.value = String(Math.round(avmX));
+    if (avmPosY) avmPosY.value = String(Math.round(avmY));
+    if (avmZoomVal) avmZoomVal.textContent = `${avmZ.toFixed(2)}×`;
+    if (avmPosXVal) avmPosXVal.textContent = `${Math.round(avmX)}%`;
+    if (avmPosYVal) avmPosYVal.textContent = `${Math.round(avmY)}%`;
+    if (avmStage) {
+      avmStage.classList.toggle('is-square', avmAspect === '1 / 1');
+      avmStage.classList.toggle('is-wide', avmAspect === '16 / 9');
+      avmStage.classList.toggle('is-banner', avmAspect === '16 / 6');
+      avmStage.classList.toggle('is-contain', avmFit === 'contain');
+      avmStage.classList.toggle('is-full', avmFullMode);
+    }
+    if (avmFullBtn) avmFullBtn.textContent = avmFullMode ? `${avmAspect} Crop frame` : 'Full view';
+    if (avmDragHint) {
+      avmDragHint.textContent = avmFullMode
+        ? 'Showing full uncropped original image'
+        : `Drag image to adjust framing (${avmAspect})`;
+    }
+    if (avmImg) {
+      if (avmFullMode) {
+        avmImg.setAttribute('style', '');
+      } else {
+        avmImg.setAttribute('style', getImageFrameStyle({ x: avmX, y: avmY, zoom: avmZ }, avmFit));
+      }
+    }
+  }
+
+  function openMediaEditorModal(opts: MediaEditorOptions) {
+    const cleanSrc = safeMediaSrc(opts.src);
+    if (!cleanSrc || !avmEl || !avmImg) return;
+    const token = ++avmLoadToken;
+    activeMediaOpts = opts;
+    avmAspect = opts.aspect;
+    avmFit = opts.fit;
+    avmX = Number.isFinite(Number(opts.frame?.x)) ? Number(opts.frame!.x) : 50;
+    avmY = Number.isFinite(Number(opts.frame?.y)) ? Number(opts.frame!.y) : 50;
+    avmZ = Number.isFinite(Number(opts.frame?.zoom)) ? Number(opts.frame!.zoom) : 1;
+    avmFullMode = false;
+    if (avmTitle) avmTitle.textContent = opts.title;
+
+    // Clear old frame immediately and show loading spinner until new pixels are decoded
+    avmImg.onload = null;
+    avmImg.onerror = null;
+    avmImg.removeAttribute('src');
+    syncAvmPreview();
+    setAvmLoading(true, 'Loading image...');
+    avmEl.hidden = false;
+
+    const finishLoad = () => {
+      if (token !== avmLoadToken) return;
+      const done = () => {
+        if (token === avmLoadToken) setAvmLoading(false);
+      };
+      if (typeof avmImg.decode === 'function') {
+        avmImg.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+
+    avmImg.onload = finishLoad;
+    avmImg.onerror = () => {
+      if (token !== avmLoadToken) return;
+      setAvmLoading(false);
+      showToast('Failed to load preview image');
+    };
+    avmImg.alt = opts.alt;
+    avmImg.src = cleanSrc;
+    if (avmImg.complete && avmImg.naturalWidth > 0) {
+      finishLoad();
+    }
+  }
+
+  function openAvatarEditorModal() {
+    const url = resolveAvatarUrl(stateData);
+    if (!url) return;
+    openMediaEditorModal({
+      title: 'Crew ID Portrait · View & Reposition',
+      src: url,
+      alt: `${stateData.identity.name} portrait`,
+      aspect: '4 / 5',
+      fit: 'cover',
+      frame: {
+        x: stateData.identity.avatarPosX ?? 50,
+        y: stateData.identity.avatarPosY ?? 50,
+        zoom: stateData.identity.avatarZoom ?? 1,
+      },
+      onUploadClick: () => document.getElementById('input-avatar-file')?.click(),
+      onApply: (frame) => {
+        stateData.identity.avatarPosX = frame.x;
+        stateData.identity.avatarPosY = frame.y;
+        stateData.identity.avatarZoom = frame.zoom;
+        markDirty(true);
+        renderStudio();
+        showToast('Portrait framing updated — click Save changes to publish');
+      },
+    });
+  }
+
+  function openMediaByKey(key: string) {
+    if (key.startsWith('exp-logo:')) {
+      const idx = Number(key.split(':')[1]);
+      const item = stateData.experience[idx];
+      if (!item?.companyLogo) return;
+      openMediaEditorModal({
+        title: `Company Logo (${item.company || item.role}) · View & Reposition`,
+        src: item.companyLogo,
+        alt: `${item.company || item.role} logo`,
+        aspect: '1 / 1',
+        fit: 'contain',
+        frame: item.companyLogoFrame,
+        onUploadClick: () => panelEl.querySelector<HTMLInputElement>(`[data-exp-upload-logo="${idx}"]`)?.click(),
+        onApply: (frame) => {
+          item.companyLogoFrame = frame;
+          markDirty(true);
+          renderExperience();
+          showToast('Company logo framing updated');
+        },
+      });
+    } else if (key.startsWith('exp-img:')) {
+      const [, idxStr, slotStr] = key.split(':');
+      const idx = Number(idxStr);
+      const slot = Number(slotStr);
+      const item = stateData.experience[idx];
+      const m = item?.media?.[slot];
+      if (!m?.src) return;
+      openMediaEditorModal({
+        title: `Experience Photo ${slot + 1} · View & Reposition`,
+        src: m.src,
+        alt: m.caption || `Experience photo ${slot + 1}`,
+        aspect: '16 / 9',
+        fit: 'cover',
+        frame: { x: m.posX ?? 50, y: m.posY ?? 50, zoom: m.zoom ?? 1 },
+        onUploadClick: () => panelEl.querySelector<HTMLInputElement>(`[data-exp-upload-img="${idx}:${slot}"]`)?.click(),
+        onApply: (frame) => {
+          item.media![slot] = { ...m, posX: frame.x, posY: frame.y, zoom: frame.zoom };
+          markDirty(true);
+          renderExperience();
+          showToast('Experience photo framing updated');
+        },
+      });
+    } else if (key.startsWith('edu-logo:')) {
+      const idx = Number(key.split(':')[1]);
+      const ed = stateData.education[idx];
+      if (!ed?.logo) return;
+      openMediaEditorModal({
+        title: `School Logo (${ed.school}) · View & Reposition`,
+        src: ed.logo,
+        alt: `${ed.school} logo`,
+        aspect: '1 / 1',
+        fit: 'contain',
+        frame: ed.logoFrame,
+        onUploadClick: () => panelEl.querySelector<HTMLInputElement>(`[data-edu-upload-logo="${idx}"]`)?.click(),
+        onApply: (frame) => {
+          ed.logoFrame = frame;
+          markDirty(true);
+          renderEducationAndCerts();
+          showToast('School logo framing updated');
+        },
+      });
+    } else if (key === 'proj-icon') {
+      const pj = stateData.projects[activeProjectIndex];
+      if (!pj?.icon) return;
+      openMediaEditorModal({
+        title: `${pj.title} Icon · View & Reposition`,
+        src: pj.icon,
+        alt: `${pj.title} icon`,
+        aspect: '1 / 1',
+        fit: 'contain',
+        frame: pj.iconFrame,
+        onUploadClick: () => document.getElementById('p-upload-icon')?.click(),
+        onApply: (frame) => {
+          pj.iconFrame = frame;
+          markDirty(true);
+          renderProjects();
+          showToast('Project icon framing updated');
+        },
+      });
+    } else if (key === 'proj-thumb') {
+      const pj = stateData.projects[activeProjectIndex];
+      if (!pj?.thumbnail) return;
+      openMediaEditorModal({
+        title: `${pj.title} Cover Banner · View & Reposition`,
+        src: pj.thumbnail,
+        alt: `${pj.title} cover banner`,
+        aspect: '16 / 9',
+        fit: 'cover',
+        frame: pj.thumbnailFrame,
+        onUploadClick: () => document.getElementById('p-upload-thumb')?.click(),
+        onApply: (frame) => {
+          pj.thumbnailFrame = frame;
+          markDirty(true);
+          renderProjects();
+          showToast('Project cover banner framing updated');
+        },
+      });
+    } else if (key.startsWith('proj-img:')) {
+      const slot = Number(key.split(':')[1]);
+      const pj = stateData.projects[activeProjectIndex];
+      const m = pj?.media?.[slot];
+      if (!m?.src) return;
+      openMediaEditorModal({
+        title: `${pj.title} Screenshot ${slot + 1} · View & Reposition`,
+        src: m.src,
+        alt: m.caption || `${pj.title} screenshot ${slot + 1}`,
+        aspect: '16 / 9',
+        fit: 'cover',
+        frame: { x: m.posX ?? 50, y: m.posY ?? 50, zoom: m.zoom ?? 1 },
+        onUploadClick: () => panelEl.querySelector<HTMLInputElement>(`[data-proj-upload-img="${slot}"]`)?.click(),
+        onApply: (frame) => {
+          pj.media[slot] = { ...m, posX: frame.x, posY: frame.y, zoom: frame.zoom };
+          markDirty(true);
+          renderProjects();
+          showToast('Project screenshot framing updated');
+        },
+      });
+    } else if (key === 'blog-cover') {
+      if (!editingPostSlug) return;
+      const post = ensureEditablePost(editingPostSlug);
+      if (!post.coverImage) return;
+      openMediaEditorModal({
+        title: 'Blog Cover Image · View & Reposition',
+        src: post.coverImage,
+        alt: post.title || 'Cover image',
+        aspect: '16 / 9',
+        fit: 'cover',
+        frame: post.coverFrame,
+        onUploadClick: () => document.getElementById('b-cover-file')?.click(),
+        onApply: (frame) => {
+          post.coverFrame = frame;
+          markDirty(true);
+          renderBlogEditor();
+          showToast('Blog cover framing updated');
+        },
+      });
+    }
+  }
+
+  panelEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-open-media]');
+    if (!btn) return;
+    const key = btn.dataset.openMedia;
+    if (key) openMediaByKey(key);
+  });
+
+  function closeAvatarEditorModal() {
+    if (!avmEl || avmEl.hidden) return;
+    avmLoadToken++;
+    avmDragging = false;
+    activeMediaOpts = null;
+    setAvmLoading(false);
+    if (avmImg) {
+      avmImg.onload = null;
+      avmImg.onerror = null;
+      avmImg.removeAttribute('src');
+    }
+    avmEl.hidden = true;
+  }
+
+  avmZoom?.addEventListener('input', () => {
+    avmZ = Math.min(2.5, Math.max(1, Number(avmZoom.value) || 1));
+    avmFullMode = false;
+    syncAvmPreview();
+  });
+  avmPosX?.addEventListener('input', () => {
+    avmX = Math.min(100, Math.max(0, Number(avmPosX.value) || 0));
+    avmFullMode = false;
+    syncAvmPreview();
+  });
+  avmPosY?.addEventListener('input', () => {
+    avmY = Math.min(100, Math.max(0, Number(avmPosY.value) || 0));
+    avmFullMode = false;
+    syncAvmPreview();
+  });
+  avmFullBtn?.addEventListener('click', () => {
+    avmFullMode = !avmFullMode;
+    syncAvmPreview();
+  });
+  avmStage?.addEventListener('pointerdown', (e) => {
+    if (avmFullMode) return;
+    avmDragging = true;
+    avmStartClientX = e.clientX;
+    avmStartClientY = e.clientY;
+    avmStartX = avmX;
+    avmStartY = avmY;
+    avmStage.setPointerCapture(e.pointerId);
+  });
+  avmStage?.addEventListener('pointermove', (e) => {
+    if (!avmDragging || avmFullMode) return;
+    const rect = avmStage.getBoundingClientRect();
+    const dx = ((e.clientX - avmStartClientX) / Math.max(1, rect.width)) * -100;
+    const dy = ((e.clientY - avmStartClientY) / Math.max(1, rect.height)) * -100;
+    avmX = Math.min(100, Math.max(0, Math.round(avmStartX + dx)));
+    avmY = Math.min(100, Math.max(0, Math.round(avmStartY + dy)));
+    syncAvmPreview();
+  });
+  avmStage?.addEventListener('pointerup', () => {
+    avmDragging = false;
+  });
+  avmStage?.addEventListener('pointercancel', () => {
+    avmDragging = false;
+  });
+  document.getElementById('avm-reset')?.addEventListener('click', () => {
+    avmX = 50;
+    avmY = 50;
+    avmZ = 1;
+    avmFullMode = false;
+    syncAvmPreview();
+  });
+  document.getElementById('avm-upload')?.addEventListener('click', () => {
+    if (activeMediaOpts) {
+      activeMediaOpts.onUploadClick();
+    } else {
+      document.getElementById('input-avatar-file')?.click();
+    }
+  });
+  document.getElementById('avm-close')?.addEventListener('click', closeAvatarEditorModal);
+  document.getElementById('avm-cancel')?.addEventListener('click', closeAvatarEditorModal);
+  document.getElementById('avm-apply')?.addEventListener('click', () => {
+    const frame: ImageFrame = {
+      x: Math.round(avmX),
+      y: Math.round(avmY),
+      zoom: Number(avmZ.toFixed(2)),
+    };
+    const handler = activeMediaOpts?.onApply;
+    closeAvatarEditorModal();
+    if (handler) {
+      handler(frame);
+    }
+  });
+
+  // =========================================================================
+  // PROFILE & CARGO STACK
+  // =========================================================================
+  function renderProfile() {
+    const id = stateData.identity;
+    const avatarUrl = resolveAvatarUrl(stateData);
+    const avatarStyle = getAvatarImageStyle(id);
+
+    // Group skills by category using resolved per-tool container paint colors
+    const resolvedSkillColors = resolveCargoSkillColors(stateData.skills);
+    const groups = new Map<string, { color: ContainerColor; items: { idx: number; name: string; color: ContainerColor }[] }>();
+    stateData.skills.forEach((s, idx) => {
+      const cat = s.category || 'Infrastructure';
+      const itemColor = resolvedSkillColors[idx] || 'navy';
+      if (!groups.has(cat)) groups.set(cat, { color: itemColor, items: [] });
+      groups.get(cat)!.items.push({ idx, name: s.name, color: itemColor });
+    });
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-direction: column; gap: 24px">
+        <div class="card">
+          <div class="ch"><h3>Crew ID Card &amp; Yard Identity</h3><span style="font-size: 14px; color: var(--yard-muted)">Displayed in Hero, About, and Footer</span></div>
+          <div class="cb" style="display: flex; flex-wrap: wrap; gap: 24px">
+            <div style="flex: 0 0 220px; display: flex; flex-direction: column; gap: 10px">
+              <div
+                id="btn-open-avatar-modal"
+                class="avatar-preview-frame"
+                role="button"
+                tabindex="0"
+                aria-label="${avatarUrl ? 'View, reposition, or zoom portrait' : 'Upload portrait'}"
+              >
+                ${
+                  avatarUrl
+                    ? `<img src="${esc(avatarUrl)}" alt="Avatar preview" style="${esc(avatarStyle)}" /><span class="avatar-preview-hint">View / Reposition</span>`
+                    : `<span style="padding: 12px; font-size: 14px; text-align: center">Click to upload portrait</span>`
+                }
+              </div>
+              <input id="input-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                ${
+                  avatarUrl
+                    ? `<button type="button" id="btn-adjust-avatar" class="adm-btn adm-btn-line" style="min-height: 36px; padding: 0 8px; font-size: 13px; white-space: nowrap">View &amp; crop</button>`
+                    : ''
+                }
+                <button type="button" id="btn-upload-avatar" class="adm-btn adm-btn-ink" style="${avatarUrl ? '' : 'grid-column: 1 / -1; '}min-height: 36px; padding: 0 8px; font-size: 13px; white-space: nowrap">${avatarUrl ? 'Replace' : 'Upload photo'}</button>
+                ${
+                  avatarUrl
+                    ? `<button type="button" id="btn-clear-avatar" class="adm-btn adm-btn-danger" style="grid-column: 1 / -1; min-height: 34px; padding: 0 10px; font-size: 13px; white-space: nowrap" title="Remove avatar">Remove</button>`
+                    : ''
+                }
+              </div>
+              <span style="font-size: 13px; color: var(--yard-muted)">JPG, PNG, WebP, or GIF (4:5 ratio, max 5 MB).</span>
+            </div>
+
+            <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+              <div class="grid2">
+                <div class="field"><label for="f-name">Full name</label><input id="f-name" class="inp" value="${esc(id.name)}" /></div>
+                <div class="field"><label for="f-role">Headline role</label><input id="f-role" class="inp" value="${esc(id.role)}" /></div>
+                <div class="field"><label for="f-years">Experience label</label><input id="f-years" class="inp" value="${esc(id.yearsExperience)}" /><span class="hint">Shown on Crew ID card (e.g. 3 years)</span></div>
+                <div class="field"><label for="f-home">Home port</label><input id="f-home" class="inp" value="${esc(id.homePort)}" /></div>
+                <div class="field"><label for="f-seal-num">Seal badge center</label><input id="f-seal-num" class="inp" value="${esc(id.sealNumber)}" /><span class="hint">Big stencil number inside red stamp (e.g. 3+)</span></div>
+                <div class="field"><label for="f-seal-text">Seal ring text</label><input id="f-seal-text" class="inp" value="${esc(id.sealText)}" /></div>
+                <div class="field"><label for="f-ship">Vessel hull name</label><input id="f-ship" class="inp" value="${esc(id.shipName)}" /></div>
+                <div class="field"><label for="f-location">Location</label><input id="f-location" class="inp" value="${esc(id.location)}" /></div>
+              </div>
+              <div class="field"><label for="f-hero">Hero tagline</label><textarea id="f-hero" class="inp" style="min-height: 82px">${esc(id.heroTagline)}</textarea></div>
+              <div class="field"><label for="f-bio">About section bio</label><textarea id="f-bio" class="inp">${esc(id.bio)}</textarea></div>
+              <div class="field"><label for="f-contact-intro">Footer contact intro</label><textarea id="f-contact-intro" class="inp" style="min-height: 76px">${esc(id.contactIntro)}</textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>Cargo Loaded Aboard (Skills &amp; Stack)</h3>
+              <span style="font-size: 13px; color: var(--yard-muted)">Click any tool chip to cycle its container paint color</span>
+            </div>
+            <button type="button" id="btn-add-skill-cat" class="adm-btn adm-btn-line" style="min-height: 36px; padding: 0 12px">${showAddSkillCatForm ? 'Close form' : '+ Add category'}</button>
+          </div>
+          <div class="cb" style="display: flex; flex-direction: column">
+            ${
+              showAddSkillCatForm
+                ? `
+              <form id="skill-cat-creator" class="skill-cat-creator">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+                  <strong style="font-size: 15px">New Cargo Category</strong>
+                  <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px">
+                    <span style="font-size: 12.5px; color: var(--yard-muted); font-weight: 600">Start color:</span>
+                    ${CONTAINER_COLORS.map((c) => {
+                      const pal = CONTAINER_PALETTE[c];
+                      const on = newSkillCatColor === c;
+                      return `<button type="button" class="swatch ${on ? 'on' : ''}" data-new-cat-color="${c}" aria-label="${esc(pal.label)}" aria-pressed="${on ? 'true' : 'false'}" style="width: 24px; height: 24px; background-color: ${pal.bg}"></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="new-skill-cat-name">Category name</label>
+                    <input id="new-skill-cat-name" class="inp" placeholder="e.g. Security, Cloud, Storage" required />
+                  </div>
+                  <div class="field">
+                    <label for="new-skill-cat-tools">Initial tools (comma separated)</label>
+                    <input id="new-skill-cat-tools" class="inp" placeholder="e.g. Vault, Trivy, OPA" />
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 8px">
+                  <button type="button" id="btn-cancel-skill-cat" class="adm-btn adm-btn-ghost" style="min-height: 36px">Cancel</button>
+                  <button type="submit" id="btn-create-skill-cat" class="adm-btn adm-btn-ink" style="min-height: 36px">Create category</button>
+                </div>
+              </form>
+            `
+                : ''
+            }
+            ${[...groups.entries()]
+              .map(([cat, g]) => {
+                const lastColor = g.items[g.items.length - 1]?.color || g.color;
+                return `
+                  <div style="display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px dashed #B9C2C8">
+                    <span style="font-weight: 700">${esc(cat)}</span>
+                    <span style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+                      ${g.items
+                        .map((it) => {
+                          const pal = CONTAINER_PALETTE[it.color] || CONTAINER_PALETTE.navy;
+                          return `
+                        <span class="tag-chip" style="background-color: ${pal.bg}; color: ${pal.ink}">
+                          <button type="button" class="tag-chip-label" data-cycle-skill-color="${it.idx}" title="Click to change container color (${esc(pal.label)})">${esc(it.name)}</button>
+                          <button type="button" class="tag-chip-del" data-del-skill="${it.idx}" aria-label="Remove ${esc(it.name)}">×</button>
+                        </span>
+                      `;
+                        })
+                        .join('')}
+                      <form class="skill-inline-form" data-skill-form="${esc(cat)}" data-skill-color="${lastColor}">
+                        <input type="text" class="skill-inline-inp" placeholder="Add tool..." aria-label="Add tool to ${esc(cat)}" />
+                        <button type="submit" class="skill-inline-btn">+ Add</button>
+                      </form>
+                    </span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h3>Contact &amp; Social Channels</h3></div>
+          <div class="cb grid2">
+            <div class="field"><label for="l-gh">GitHub URL</label><input id="l-gh" class="inp" value="${esc(id.github?.url || '')}" /></div>
+            <div class="field"><label for="l-li">LinkedIn URL</label><input id="l-li" class="inp" value="${esc(id.linkedin?.url || '')}" placeholder="https://linkedin.com/in/..." /></div>
+            <div class="field"><label for="l-yt">YouTube URL</label><input id="l-yt" class="inp" value="${esc(id.youtube?.url || '')}" placeholder="https://youtube.com/@..." /></div>
+            <div class="field"><label for="l-em">Email address</label><input id="l-em" class="inp" type="email" value="${esc(id.email || '')}" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>Crew Manifest (Resume / CV PDF)</h3>
+              <span style="font-size: 13px; color: var(--yard-muted)">Optional CV button shown in Hero &amp; Contact when configured</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              ${safeHref(id.resumeUrl) ? `<a class="adm-btn adm-btn-line" href="${esc(safeHref(id.resumeUrl))}" target="_blank" rel="noopener noreferrer" style="min-height: 36px; padding: 0 12px">Open PDF ↗</a>` : ''}
+              ${id.resumeUrl ? `<button type="button" id="btn-clear-resume" class="adm-btn adm-btn-danger" style="min-height: 36px; padding: 0 12px">Clear</button>` : ''}
+            </div>
+          </div>
+          <div class="cb" style="display: flex; flex-direction: column; gap: 14px">
+            <div class="grid2">
+              <div class="field">
+                <label for="f-resume-url">Resume PDF URL</label>
+                <input id="f-resume-url" class="inp" value="${esc(id.resumeUrl || '')}" placeholder="https://.../resume.pdf or /resume.pdf" />
+              </div>
+              <div class="field">
+                <label for="f-resume-label">Button label</label>
+                <input id="f-resume-label" class="inp" value="${esc(id.resumeLabel || 'Resume PDF')}" placeholder="Resume PDF" />
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <input id="input-resume-pdf" type="file" accept="application/pdf,.pdf" hidden />
+              <button type="button" id="btn-upload-resume" class="adm-btn adm-btn-ink" style="min-height: 38px">Upload CV PDF (max 5 MB)</button>
+              <span style="font-size: 13px; color: var(--yard-muted)">Validates <code>%PDF-</code> signature and uploads to Supabase Storage <code>documents/</code>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind text inputs
+    const bindInput = (elId: string, updater: (v: string) => void) => {
+      document.getElementById(elId)?.addEventListener('input', (e) => {
+        updater((e.target as HTMLInputElement | HTMLTextAreaElement).value);
+        markDirty(true);
+      });
+    };
+
+    bindInput('f-name', (v) => (stateData.identity.name = v));
+    bindInput('f-role', (v) => (stateData.identity.role = v));
+    bindInput('f-years', (v) => (stateData.identity.yearsExperience = v));
+    bindInput('f-home', (v) => (stateData.identity.homePort = v));
+    bindInput('f-seal-num', (v) => (stateData.identity.sealNumber = v));
+    bindInput('f-seal-text', (v) => (stateData.identity.sealText = v));
+    bindInput('f-ship', (v) => (stateData.identity.shipName = v));
+    bindInput('f-location', (v) => (stateData.identity.location = v));
+    bindInput('f-hero', (v) => (stateData.identity.heroTagline = v));
+    bindInput('f-bio', (v) => (stateData.identity.bio = v));
+    bindInput('f-contact-intro', (v) => (stateData.identity.contactIntro = v));
+    bindInput('f-resume-url', (v) => (stateData.identity.resumeUrl = v.trim() || undefined));
+    bindInput('f-resume-label', (v) => (stateData.identity.resumeLabel = v.trim() || undefined));
+    bindInput('l-em', (v) => (stateData.identity.email = v));
+
+    document.getElementById('btn-clear-resume')?.addEventListener('click', () => {
+      stateData.identity.resumeUrl = undefined;
+      stateData.identity.resumeUpdatedAt = undefined;
+      markDirty(true);
+      renderProfile();
+    });
+
+    document.getElementById('btn-upload-resume')?.addEventListener('click', () => {
+      document.getElementById('input-resume-pdf')?.click();
+    });
+
+    (document.getElementById('input-resume-pdf') as HTMLInputElement | null)?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        validatePdfFile(file);
+        const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+        if (!hasPdfMagicBytes(head)) {
+          throw new Error('Invalid PDF signature (expected %PDF- header).');
+        }
+        if (isSupabaseConfigured) {
+          showToast('Uploading CV PDF...');
+          const publicUrl = await uploadDocument(file, 'documents');
+          stateData.identity.resumeUrl = publicUrl;
+          stateData.identity.resumeUpdatedAt = String(Date.now());
+          markDirty(true);
+          renderProfile();
+          showToast('CV PDF uploaded — click Save changes to publish');
+        } else {
+          showToast('PDF verified locally — enter a hosted/static URL above or configure Supabase Storage.');
+        }
+      } catch (err: any) {
+        showToast(`PDF error: ${err?.message || 'Upload rejected'}`);
+      } finally {
+        inp.value = '';
+      }
+    });
+
+    const updateLegacySocial = (key: 'github' | 'linkedin' | 'youtube', rawUrl: string) => {
+      const clean = rawUrl.trim();
+      const parsed = clean ? parseSocialUrl(clean) : null;
+      if (key === 'youtube' && !clean) {
+        delete stateData.identity.youtube;
+      } else {
+        stateData.identity[key] = {
+          url: clean,
+          handle: parsed?.handle || clean,
+        };
+      }
+      // Keep socials array synced if present
+      if (Array.isArray(stateData.identity.socials)) {
+        const socials = resolveIdentitySocials(stateData.identity);
+        const idx = socials.findIndex((s) => s.platform === key);
+        if (clean && parsed) {
+          const entry = { id: key, ...parsed };
+          if (idx >= 0) socials[idx] = entry;
+          else socials.push(entry);
+        } else if (idx >= 0) {
+          socials.splice(idx, 1);
+        }
+        stateData.identity.socials = socials;
+      }
+      markDirty(true);
+    };
+
+    document.getElementById('l-gh')?.addEventListener('input', (e) => updateLegacySocial('github', (e.target as HTMLInputElement).value));
+    document.getElementById('l-li')?.addEventListener('input', (e) => updateLegacySocial('linkedin', (e.target as HTMLInputElement).value));
+    document.getElementById('l-yt')?.addEventListener('input', (e) => updateLegacySocial('youtube', (e.target as HTMLInputElement).value));
+
+    const openOrUploadAvatar = () => {
+      if (resolveAvatarUrl(stateData)) {
+        openAvatarEditorModal();
+      } else {
+        document.getElementById('input-avatar-file')?.click();
+      }
+    };
+
+    const avatarFrame = document.getElementById('btn-open-avatar-modal');
+    avatarFrame?.addEventListener('click', openOrUploadAvatar);
+    avatarFrame?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openOrUploadAvatar();
+      }
+    });
+    document.getElementById('btn-adjust-avatar')?.addEventListener('click', openAvatarEditorModal);
+    document.getElementById('btn-upload-avatar')?.addEventListener('click', () => {
+      document.getElementById('input-avatar-file')?.click();
+    });
+
+    document.getElementById('input-avatar-file')?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        const url = await runImageUpload(file, 'avatars', 720, inp, 'Uploading portrait...');
+        stateData.identity.avatar = url;
+        stateData.identity.avatarUpdatedAt = String(Date.now());
+        stateData.identity.avatarPosX = 50;
+        stateData.identity.avatarPosY = 50;
+        stateData.identity.avatarZoom = 1;
+        markDirty(true);
+        logActivity('Updated Crew ID portrait', 'navy');
+        renderStudio();
+        openAvatarEditorModal();
+        showToast('Portrait uploaded — drag/zoom to frame');
+      } catch (err: any) {
+        showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+      }
+    });
+
+    document.getElementById('btn-clear-avatar')?.addEventListener('click', () => {
+      stateData.identity.avatar = '';
+      stateData.identity.avatarUpdatedAt = String(Date.now());
+      stateData.identity.avatarPosX = 50;
+      stateData.identity.avatarPosY = 50;
+      stateData.identity.avatarZoom = 1;
+      markDirty(true);
+      renderStudio();
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-cycle-skill-color]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.cycleSkillColor);
+        const target = stateData.skills[idx];
+        if (!target) return;
+        const currentResolved = resolveCargoSkillColors(stateData.skills);
+        const cat = target.category || 'Infrastructure';
+        // Preserve visually distinct colors across siblings in the same category before cycling this tool
+        stateData.skills.forEach((sk, sIdx) => {
+          if ((sk.category || 'Infrastructure') === cat) {
+            sk.color = currentResolved[sIdx] || 'navy';
+          }
+        });
+        const curIdx = Math.max(0, CONTAINER_COLORS.indexOf(currentResolved[idx] || 'navy'));
+        const nextColor = CONTAINER_COLORS[(curIdx + 1) % CONTAINER_COLORS.length];
+        target.color = nextColor;
+        markDirty(true);
+        renderProfile();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-del-skill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delSkill);
+        const removed = stateData.skills[idx]?.name;
+        stateData.skills.splice(idx, 1);
+        markDirty(true);
+        if (removed) logActivity(`Removed tool "${removed}" from manifest`, 'navy');
+        renderProfile();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLFormElement>('[data-skill-form]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = form.querySelector<HTMLInputElement>('.skill-inline-inp');
+        const cat = form.dataset.skillForm || 'Infrastructure';
+        const anchorColor = (form.dataset.skillColor || 'navy') as ContainerColor;
+        const anchorIdx = Math.max(0, CONTAINER_COLORS.indexOf(anchorColor));
+        const tools = (inp?.value || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+        if (tools.length === 0) {
+          inp?.focus();
+          return;
+        }
+        tools.forEach((name, tIdx) => {
+          const nextCol = CONTAINER_COLORS[(anchorIdx + tIdx + 1) % CONTAINER_COLORS.length];
+          stateData.skills.push({ id: uid(), name, category: cat, color: nextCol, status: 'ACTIVE' });
+        });
+        markDirty(true);
+        logActivity(`Added ${tools.join(', ')} to ${cat} cargo manifest`, anchorColor);
+        focusSkillCat = cat;
+        renderProfile();
+      });
+    });
+
+    if (focusSkillCat) {
+      const targetCat = focusSkillCat;
+      focusSkillCat = null;
+      const targetForm = Array.from(panelEl.querySelectorAll<HTMLFormElement>('[data-skill-form]')).find(
+        (f) => f.dataset.skillForm === targetCat,
+      );
+      targetForm?.querySelector<HTMLInputElement>('.skill-inline-inp')?.focus();
+    }
+
+    document.getElementById('btn-add-skill-cat')?.addEventListener('click', () => {
+      showAddSkillCatForm = !showAddSkillCatForm;
+      if (showAddSkillCatForm) {
+        newSkillCatColor = CONTAINER_COLORS[groups.size % CONTAINER_COLORS.length];
+      }
+      renderProfile();
+      if (showAddSkillCatForm) {
+        document.getElementById('new-skill-cat-name')?.focus();
+      }
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-new-cat-color]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        newSkillCatColor = (btn.dataset.newCatColor || 'navy') as ContainerColor;
+        renderProfile();
+      });
+    });
+
+    document.getElementById('btn-cancel-skill-cat')?.addEventListener('click', () => {
+      showAddSkillCatForm = false;
+      renderProfile();
+    });
+
+    document.getElementById('skill-cat-creator')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInp = document.getElementById('new-skill-cat-name') as HTMLInputElement | null;
+      const toolsInp = document.getElementById('new-skill-cat-tools') as HTMLInputElement | null;
+      const cat = nameInp?.value.trim() || '';
+      if (!cat) {
+        nameInp?.focus();
+        return;
+      }
+      const parsedTools = (toolsInp?.value || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      const list = parsedTools.length > 0 ? parsedTools : ['New Tool'];
+      const baseIdx = Math.max(0, CONTAINER_COLORS.indexOf(newSkillCatColor));
+      list.forEach((toolName, tIdx) => {
+        const col = CONTAINER_COLORS[(baseIdx + tIdx) % CONTAINER_COLORS.length];
+        stateData.skills.push({ id: uid(), name: toolName, category: cat, color: col, status: 'ACTIVE' });
+      });
+      showAddSkillCatForm = false;
+      focusSkillCat = cat;
+      markDirty(true);
+      logActivity(`Added category "${cat}" to cargo manifest`, newSkillCatColor);
+      renderProfile();
+    });
+
+    hydrateDropZoneLoadingStates(panelEl);
+  }
+
+  // =========================================================================
+  // EXPERIENCE (REORDERABLE PORTS)
+  // =========================================================================
+  function renderExperience() {
+    const jobs = stateData.experience;
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <p style="margin: 0; color: var(--yard-body)">
+            Each role is a port on your career voyage. Use up/down controls to adjust order; add company logo, website, summary, and photos shown inside the port detail modal.
+          </p>
+          <button type="button" id="btn-add-job" class="adm-btn adm-btn-ink">Add new port</button>
+        </div>
+
+        ${jobs
+          .map((j, i) => {
+            const open = activeExpIndex === i;
+            const barColor = j.portStatus === 'current' ? '#C99700' : j.portStatus === 'planned' ? '#9AA5AD' : '#56626B';
+            const pillCls = j.portStatus === 'current' ? 'pub' : j.portStatus === 'planned' ? 'planned' : 'draft';
+            const pillText = j.portStatus === 'current' ? 'Docked' : j.portStatus === 'planned' ? 'Planned' : 'Departed';
+            const range = inferMonthRange(j);
+            const title = j.company ? `${j.role}, ${j.company}` : j.role;
+            const logoSrc = safeMediaSrc(j.companyLogo);
+
+            return `
+              <div class="card" style="overflow: hidden">
+                <div style="display: flex; align-items: center">
+                  <button type="button" class="jobhead" data-exp-toggle="${i}" aria-expanded="${open ? 'true' : 'false'}" style="flex: 1">
+                    <span class="drag" aria-hidden="true">⋮⋮</span>
+                    <span style="width: 12px; align-self: stretch; border-radius: 1px; background: ${barColor}"></span>
+                    <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
+                      <span style="font-weight: 700; font-size: 17px">${esc(title)}</span>
+                      <span style="font-size: 14px; color: var(--yard-muted)">${esc(j.period || 'No period set')}${j.location ? ` · ${esc(j.location)}` : ''}</span>
+                    </span>
+                    <span class="pill ${pillCls}">${pillText}</span>
+                    <span aria-hidden="true" style="width: 20px; font-size: 20px; color: var(--yard-muted)">${open ? '−' : '+'}</span>
+                  </button>
+                  <div style="display: flex; padding-right: 12px; gap: 4px">
+                    <button type="button" class="icon-btn" data-exp-move="${i}:-1" title="Move up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${ICON_UP}</button>
+                    <button type="button" class="icon-btn" data-exp-move="${i}:1" title="Move down" aria-label="Move down" ${i === jobs.length - 1 ? 'disabled' : ''}>${ICON_DOWN}</button>
+                  </div>
+                </div>
+
+                ${
+                  open
+                    ? `
+                  <div style="padding: 20px; display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--yard-line)">
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+                      <div style="flex: 0 0 112px; display: flex; flex-direction: column; gap: 8px">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--yard-body)">Company logo</span>
+                        ${renderFramedDropZone({
+                          src: logoSrc,
+                          alt: `${j.company || j.role} logo`,
+                          mediaKey: `exp-logo:${i}`,
+                          fit: 'contain',
+                          frame: j.companyLogoFrame,
+                          placeholder: 'Upload logo',
+                          inputAttrs: `data-exp-upload-logo="${i}"`,
+                          clearAttrs: `data-exp-clear-logo="${i}"`,
+                          clearLabel: 'Remove logo',
+                          wrapStyle: 'width: 112px; height: 112px',
+                        })}
+                      </div>
+                      <div class="grid2" style="flex: 1 1 420px; min-width: 0">
+                        <div class="field"><label>Role title</label><input class="inp" data-exp-field="role" data-exp-idx="${i}" value="${esc(j.role)}" /></div>
+                        <div class="field"><label>Company / Harbor</label><input class="inp" data-exp-field="company" data-exp-idx="${i}" value="${esc(j.company)}" /></div>
+                        <div class="field">
+                          <label>Port status</label>
+                          ${renderCustomSelect({
+                            dataAttr: `data-exp-status="${i}"`,
+                            value: j.portStatus,
+                            ariaLabel: 'Port status',
+                            options: [
+                              { value: 'current', label: 'Docked (Current role)', color: '#C99700' },
+                              { value: 'past', label: 'Departed (Past role)', color: '#56626B' },
+                              { value: 'planned', label: 'Planned (Next stop)', color: '#9AA5AD' },
+                            ],
+                          })}
+                        </div>
+                        <div class="field"><label>Period display label</label><input class="inp" data-exp-field="period" data-exp-idx="${i}" value="${esc(j.period)}" /></div>
+                        <div class="field"><label>Start month</label><input class="inp" type="month" data-exp-start="${i}" value="${esc(range.startDate)}" /></div>
+                        <div class="field"><label>End month</label><input class="inp" type="month" data-exp-end="${i}" value="${esc(range.endDate)}" ${j.portStatus !== 'past' ? 'disabled' : ''} /></div>
+                        <div class="field"><label>Location</label><input class="inp" data-exp-field="location" data-exp-idx="${i}" value="${esc(j.location || '')}" placeholder="Ho Chi Minh City, Vietnam" /></div>
+                        <div class="field"><label>Company website URL</label><input class="inp" data-exp-field="companyUrl" data-exp-idx="${i}" value="${esc(j.companyUrl || '')}" placeholder="https://..." /></div>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label>Company &amp; team overview</label>
+                      <textarea class="inp" style="min-height: 84px" data-exp-field="companyAbout" data-exp-idx="${i}" placeholder="Context about the company, team, or scope shown inside the port detail modal.">${esc(j.companyAbout || '')}</textarea>
+                    </div>
+
+                    <div class="field">
+                      <label>Highlights &amp; accomplishments</label>
+                      <textarea class="inp" data-exp-bullets="${i}">${esc((j.bullets || []).join('\n'))}</textarea>
+                      <span class="hint">Each line renders as one bullet point on the port card and in the detail modal.</span>
+                    </div>
+
+                    <div class="field">
+                      <label>Technologies &amp; stack (comma separated)</label>
+                      <input class="inp" data-exp-tags="${i}" value="${esc((j.tags || []).join(', '))}" placeholder="Kubernetes, RKE2, Jenkins, VictoriaMetrics" />
+                    </div>
+
+                    <div class="field">
+                      <label>Experience photos (up to 4 images)</label>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+                        ${[0, 1, 2, 3]
+                          .map((slot) => {
+                            const m = j.media?.[slot];
+                            const src = safeMediaSrc(m?.src);
+                            const frame = m ? { x: m.posX ?? 50, y: m.posY ?? 50, zoom: m.zoom ?? 1 } : undefined;
+                            return renderFramedDropZone({
+                              src,
+                              alt: `Experience photo ${slot + 1}`,
+                              mediaKey: `exp-img:${i}:${slot}`,
+                              fit: 'cover',
+                              frame,
+                              placeholder: slot === 0 ? 'Main photo' : `Photo ${slot + 1}`,
+                              inputAttrs: `data-exp-upload-img="${i}:${slot}"`,
+                              clearAttrs: `data-exp-clear-img="${i}:${slot}"`,
+                              clearLabel: 'Remove photo',
+                              wrapStyle: 'width: 100%; aspect-ratio: 4 / 3',
+                            });
+                          })
+                          .join('')}
+                      </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--yard-line)">
+                      <button type="button" class="adm-btn adm-btn-danger" data-exp-del="${i}">Delete port</button>
+                      <button type="button" class="adm-btn adm-btn-ink" data-exp-save="${i}">Save</button>
+                    </div>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    document.getElementById('btn-add-job')?.addEventListener('click', () => {
+      stateData.experience.unshift({
+        id: uid(),
+        role: 'New Role',
+        company: 'Organization',
+        location: '',
+        companyLogo: '',
+        companyUrl: '',
+        companyAbout: '',
+        startDate: '2026-01',
+        endDate: '',
+        period: '01/2026 — Present',
+        isCurrent: true,
+        portStatus: 'current',
+        bullets: ['Key accomplishment or responsibility'],
+        tags: [],
+        media: [],
+      });
+      activeExpIndex = 0;
+      markDirty(true);
+      renderExperience();
+    });
+
+    wireCustomSelects(panelEl);
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.expToggle);
+        activeExpIndex = activeExpIndex === idx ? -1 : idx;
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-move]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [idxStr, deltaStr] = (btn.dataset.expMove || '').split(':');
+        const idx = Number(idxStr);
+        const next = idx + Number(deltaStr);
+        if (next < 0 || next >= stateData.experience.length) return;
+        const [moved] = stateData.experience.splice(idx, 1);
+        stateData.experience.splice(next, 0, moved);
+        activeExpIndex = next;
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-exp-field]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.expIdx);
+        const key = inp.dataset.expField as 'role' | 'company' | 'period' | 'location' | 'companyUrl' | 'companyAbout';
+        stateData.experience[idx][key] = inp.value;
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLSelectElement>('[data-exp-status]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const idx = Number(sel.dataset.expStatus);
+        const status = sel.value as PortStatus;
+        const item = stateData.experience[idx];
+        item.portStatus = status;
+        item.isCurrent = status === 'current';
+        item.period = formatMonthRangePeriod(item.startDate, item.endDate, status) || item.period;
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-exp-start], [data-exp-end]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const isStart = inp.hasAttribute('data-exp-start');
+        const idx = Number(isStart ? inp.dataset.expStart : inp.dataset.expEnd);
+        const item = stateData.experience[idx];
+        if (isStart) item.startDate = inp.value;
+        else item.endDate = inp.value;
+        item.period = formatMonthRangePeriod(item.startDate, item.endDate, item.portStatus);
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLTextAreaElement>('[data-exp-bullets]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        const idx = Number(ta.dataset.expBullets);
+        stateData.experience[idx].bullets = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-exp-tags]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.expTags);
+        stateData.experience[idx].tags = inp.value.split(',').map((t) => t.trim()).filter(Boolean);
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-exp-upload-logo]').forEach((inp) => {
+      inp.addEventListener('change', async () => {
+        const idx = Number(inp.dataset.expUploadLogo);
+        const file = inp.files?.[0];
+        if (!file) return;
+        try {
+          stateData.experience[idx].companyLogo = await runImageUpload(file, 'media', 400, inp, 'Uploading company logo...');
+          stateData.experience[idx].companyLogoFrame = { x: 50, y: 50, zoom: 1 };
+          markDirty(true);
+          renderExperience();
+          openMediaByKey(`exp-logo:${idx}`);
+          showToast('Company logo ready — adjust framing if needed');
+        } catch (err: any) {
+          showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+        }
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-clear-logo]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = Number(btn.dataset.expClearLogo);
+        stateData.experience[idx].companyLogo = '';
+        stateData.experience[idx].companyLogoFrame = undefined;
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-exp-upload-img]').forEach((inp) => {
+      inp.addEventListener('change', async () => {
+        const [idxStr, slotStr] = (inp.dataset.expUploadImg || '').split(':');
+        const idx = Number(idxStr);
+        const slot = Number(slotStr);
+        const file = inp.files?.[0];
+        if (!file) return;
+        try {
+          const url = await runImageUpload(file, 'media', 1400, inp, 'Uploading experience photo...');
+          const item = stateData.experience[idx];
+          const list = [...(item.media || [])];
+          list[slot] = { src: url, caption: `${item.company || item.role} photo ${slot + 1}`, posX: 50, posY: 50, zoom: 1 };
+          item.media = list.filter((m) => Boolean(m?.src));
+          const finalSlot = Math.max(0, item.media.findIndex((m) => m.src === url));
+          markDirty(true);
+          renderExperience();
+          openMediaByKey(`exp-img:${idx}:${finalSlot}`);
+          showToast('Experience photo uploaded — drag/zoom to frame');
+        } catch (err: any) {
+          showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+        }
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-clear-img]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const [idxStr, slotStr] = (btn.dataset.expClearImg || '').split(':');
+        const idx = Number(idxStr);
+        const slot = Number(slotStr);
+        if (Array.isArray(stateData.experience[idx].media)) {
+          stateData.experience[idx].media!.splice(slot, 1);
+        }
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.expDel);
+        stateData.experience.splice(idx, 1);
+        activeExpIndex = 0;
+        markDirty(true);
+        renderExperience();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-exp-save]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          logActivity('Updated career voyage ports', 'gold');
+          await persistAll('Saved career voyage');
+        } catch (err: any) {
+          showToast(`Error: ${err?.message || 'Save failed'}`);
+        }
+      });
+    });
+
+    hydrateDropZoneLoadingStates(panelEl);
+  }
+
+  // =========================================================================
+  // ARCHITECTURE & PRODUCTION BLUEPRINTS
+  // =========================================================================
+  function renderBlueprints() {
+    const studies = stateData.caseStudies;
+    if (activeBlueprintIndex >= studies.length) activeBlueprintIndex = Math.max(0, studies.length - 1);
+    const bp = studies[activeBlueprintIndex];
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div class="card" style="flex: 1 1 300px; max-width: 380px; min-width: 0">
+          <div class="ch">
+            <div>
+              <h3>Shipping Blueprints</h3>
+              <span style="font-size: 12.5px; color: var(--yard-muted)">Shown in the Home blueprints section</span>
+            </div>
+            <button type="button" id="btn-add-bp" class="adm-btn adm-btn-ink" style="min-height: 36px">Add</button>
+          </div>
+          <div>
+            ${studies
+              .map((s, i) => {
+                const pal = CONTAINER_PALETTE[s.color] || CONTAINER_PALETTE.navy;
+                const on = i === activeBlueprintIndex;
+                return `
+                  <div class="proj-order-row ${on ? 'is-active' : ''}">
+                    <button type="button" class="jobhead proj-order-pick" data-pick-bp="${i}" aria-pressed="${on ? 'true' : 'false'}">
+                      <span style="width: 10px; height: 28px; border-radius: 2px; flex: 0 0 auto; background-color: ${pal.bg}"></span>
+                      <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
+                        <span style="font-weight: 700">${esc(s.title)}</span>
+                        <span style="font-size: 12.5px; color: var(--yard-muted)">${esc(s.code)} · ${esc(s.domain)}</span>
+                      </span>
+                    </button>
+                  </div>
+                `;
+              })
+              .join('') || '<div class="cb" style="color: var(--yard-muted); font-size: 14px">No blueprints yet.</div>'}
+          </div>
+        </div>
+
+        ${
+          bp
+            ? `
+          <div class="card" style="flex: 3 1 540px; min-width: 0">
+            <div class="ch">
+              <h3>Edit ${esc(bp.code || bp.title)}</h3>
+              <button type="button" id="btn-del-bp" class="adm-btn adm-btn-danger" style="min-height: 36px">Delete blueprint</button>
+            </div>
+            <div class="cb" style="display: flex; flex-direction: column; gap: 16px">
+              <div class="grid2">
+                <div class="field"><label for="bp-title">Blueprint title</label><input id="bp-title" class="inp" value="${esc(bp.title)}" /></div>
+                <div class="field"><label for="bp-code">Blueprint code</label><input id="bp-code" class="inp mono" value="${esc(bp.code)}" placeholder="BP-01" /></div>
+                <div class="field"><label for="bp-domain">Domain badge</label><input id="bp-domain" class="inp" value="${esc(bp.domain)}" placeholder="Cluster Architecture" /></div>
+                <div class="field"><label for="bp-tags">Stack tags (comma separated)</label><input id="bp-tags" class="inp" value="${esc((bp.tags || []).join(', '))}" /></div>
+              </div>
+              <div class="field">
+                <label>Container paint color</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  ${CONTAINER_COLORS.map((c) => {
+                    const pal = CONTAINER_PALETTE[c];
+                    const on = bp.color === c;
+                    return `<button type="button" class="swatch ${on ? 'on' : ''}" data-bp-color="${c}" aria-label="${esc(pal.label)}" aria-pressed="${on ? 'true' : 'false'}" style="background-color: ${pal.bg}"></button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="field"><label for="bp-summary">Summary</label><textarea id="bp-summary" class="inp" style="min-height: 76px">${esc(bp.summary)}</textarea></div>
+              <div class="field"><label for="bp-challenge">Operational challenge</label><textarea id="bp-challenge" class="inp" style="min-height: 82px">${esc(bp.challenge)}</textarea></div>
+              <div class="field"><label for="bp-arch">Architecture &amp; solution</label><textarea id="bp-arch" class="inp" style="min-height: 92px">${esc(bp.architecture)}</textarea></div>
+              <div class="field"><label for="bp-diagram">Architecture diagram (Mermaid or ASCII)</label><textarea id="bp-diagram" placeholder="flowchart LR&#10;  Client --> API&#10;  API --> Database" class="inp mono" style="min-height: 120px; font-size: 13px">${esc(bp.diagram || '')}</textarea></div>
+              <div class="field"><label for="bp-impact">Engineering outcomes (one per line)</label><textarea id="bp-impact" class="inp" style="min-height: 96px">${esc((bp.impact || []).join('\n'))}</textarea></div>
+            </div>
+          </div>
+        `
+            : ''
+        }
+      </div>
+    `;
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-pick-bp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBlueprintIndex = Number(btn.dataset.pickBp);
+        renderBlueprints();
+      });
+    });
+
+    document.getElementById('btn-add-bp')?.addEventListener('click', () => {
+      const nextNum = String(stateData.caseStudies.length + 1).padStart(2, '0');
+      stateData.caseStudies.push({
+        id: `bp-${uid()}`,
+        code: `BP-${nextNum}`,
+        title: 'New Infrastructure Blueprint',
+        domain: 'Platform Engineering',
+        color: CONTAINER_COLORS[stateData.caseStudies.length % CONTAINER_COLORS.length],
+        summary: 'Short architecture overview shown on the yard card.',
+        challenge: 'Problem statement and reliability constraints.',
+        architecture: 'Selected architecture components and topology.',
+        diagram: 'flowchart TD\n  clients[Clients] --> ingress[Ingress / LB]\n  ingress --> nodes[Kubernetes Nodes]',
+        impact: ['Documented operational outcome'],
+        tags: ['Kubernetes', 'Ansible'],
+      });
+      activeBlueprintIndex = stateData.caseStudies.length - 1;
+      markDirty(true);
+      renderBlueprints();
+    });
+
+    if (bp) {
+      document.getElementById('btn-del-bp')?.addEventListener('click', () => {
+        stateData.caseStudies.splice(activeBlueprintIndex, 1);
+        activeBlueprintIndex = Math.max(0, activeBlueprintIndex - 1);
+        markDirty(true);
+        renderBlueprints();
+      });
+
+      const bindBp = (elId: string, fn: (val: string) => void) => {
+        document.getElementById(elId)?.addEventListener('input', (e) => {
+          fn((e.target as HTMLInputElement | HTMLTextAreaElement).value);
+          markDirty(true);
+        });
+      };
+      bindBp('bp-title', (v) => (bp.title = v));
+      bindBp('bp-code', (v) => (bp.code = v));
+      bindBp('bp-domain', (v) => (bp.domain = v));
+      bindBp('bp-summary', (v) => (bp.summary = v));
+      bindBp('bp-challenge', (v) => (bp.challenge = v));
+      bindBp('bp-arch', (v) => (bp.architecture = v));
+      bindBp('bp-diagram', (v) => (bp.diagram = v));
+      bindBp('bp-tags', (v) => (bp.tags = v.split(',').map((t) => t.trim()).filter(Boolean)));
+      bindBp('bp-impact', (v) => (bp.impact = v.split('\n').map((l) => l.trim()).filter(Boolean)));
+
+      panelEl.querySelectorAll<HTMLButtonElement>('[data-bp-color]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bp.color = btn.dataset.bpColor as ContainerColor;
+          markDirty(true);
+          renderBlueprints();
+        });
+      });
+    }
+  }
+
+  // =========================================================================
+  // EDUCATION & CERTIFICATIONS
+  // =========================================================================
+  function renderEducationAndCerts() {
+    const certs = stateData.certifications;
+    const eds = stateData.education;
+    const hls = stateData.highlights || [];
+    const editCert = editingCertIndex !== null ? certs[editingCertIndex] : null;
+    const editHl = editingHighlightIndex !== null ? hls[editingHighlightIndex] : null;
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-direction: column; gap: 24px">
+        <div class="card">
+          <div class="ch">
+            <h3>Certifications on Metal Plate</h3>
+            <button type="button" id="btn-add-cert" class="adm-btn adm-btn-ink">Add certification</button>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tb">
+              <thead>
+                <tr>
+                  <th>Certification</th>
+                  <th>Issuer</th>
+                  <th>Year</th>
+                  <th>Verification URL</th>
+                  <th style="width: 108px">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${certs
+                  .map(
+                    (c, idx) => `
+                  <tr>
+                    <td style="font-weight: 600">${esc(c.name)}</td>
+                    <td>${esc(c.issuer)}</td>
+                    <td class="tabular">${esc(c.year || '—')}</td>
+                    <td style="color: var(--yard-muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${esc(c.credentialUrl || 'None')}</td>
+                    <td style="white-space: nowrap">
+                      <span style="display: inline-flex; gap: 6px">
+                        <button type="button" class="icon-btn" data-edit-cert="${idx}" title="Edit certification" aria-label="Edit ${esc(c.name)}">${ICON_EDIT}</button>
+                        <button type="button" class="icon-btn danger" data-del-cert="${idx}" title="Delete certification" aria-label="Delete ${esc(c.name)}">${ICON_TRASH}</button>
+                      </span>
+                    </td>
+                  </tr>
+                `,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          ${
+            editCert
+              ? `
+            <div class="cb" style="background: var(--yard-surface); border-top: 2px solid var(--yard-border-strong); display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <strong>Editing: ${esc(editCert.name)}</strong>
+                <button type="button" id="btn-close-cert-edit" class="adm-btn adm-btn-ghost" style="min-height: 34px">Done</button>
+              </div>
+              <div class="grid2">
+                <div class="field"><label>Certification name</label><input id="ec-name" class="inp" value="${esc(editCert.name)}" /></div>
+                <div class="field"><label>Issuing organization</label><input id="ec-issuer" class="inp" value="${esc(editCert.issuer)}" /></div>
+                <div class="field"><label>Year</label><input id="ec-year" class="inp" value="${esc(editCert.year)}" /></div>
+                <div class="field"><label>Credential ID (optional)</label><input id="ec-id" class="inp" value="${esc(editCert.credentialId || '')}" /></div>
+                <div class="field" style="grid-column: 1 / -1"><label>Verification URL</label><input id="ec-url" class="inp" value="${esc(editCert.credentialUrl || '')}" placeholder="https://..." /></div>
+              </div>
+            </div>
+          `
+              : ''
+          }
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <h3>Education Cards</h3>
+            <button type="button" id="btn-add-edu" class="adm-btn adm-btn-line" style="min-height: 36px; padding: 0 12px">+ Add education</button>
+          </div>
+          <div class="cb" style="display: flex; flex-direction: column; gap: 20px">
+            ${eds
+              .map((ed, idx) => {
+                const eduLogo = safeMediaSrc(ed.logo);
+                const startMonth =
+                  parseMonthToken(ed.startDate) ||
+                  (ed.startYear && /^\d{4}$/.test(ed.startYear.trim()) ? `${ed.startYear.trim()}-01` : '');
+                const endMonth =
+                  parseMonthToken(ed.endDate) ||
+                  (ed.endYear && /^\d{4}$/.test(ed.endYear.trim()) ? `${ed.endYear.trim()}-01` : '');
+                return `
+              <div style="padding: 18px; border: 1px solid var(--yard-border); border-radius: 4px; background: var(--yard-surface); display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <strong>Education #${idx + 1}</strong>
+                  ${eds.length > 1 ? `<button type="button" class="icon-btn danger" data-del-edu="${idx}" title="Remove education" aria-label="Remove education #${idx + 1}">${ICON_TRASH}</button>` : ''}
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+                  <div style="flex: 0 0 96px; display: flex; flex-direction: column; gap: 6px">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--yard-body)">School logo</span>
+                    ${renderFramedDropZone({
+                      src: eduLogo,
+                      alt: `${ed.school} logo`,
+                      mediaKey: `edu-logo:${idx}`,
+                      fit: 'contain',
+                      frame: ed.logoFrame,
+                      placeholder: 'Upload logo',
+                      inputAttrs: `data-edu-upload-logo="${idx}"`,
+                      clearAttrs: `data-edu-clear-logo="${idx}"`,
+                      clearLabel: 'Remove school logo',
+                      wrapStyle: 'width: 96px; height: 96px',
+                    })}
+                  </div>
+                  <div class="grid2" style="flex: 1 1 420px; min-width: 0">
+                    <div class="field"><label>Institution</label><input class="inp" data-edu-field="school" data-edu-idx="${idx}" value="${esc(ed.school)}" /></div>
+                    <div class="field"><label>Degree &amp; Major</label><input class="inp" data-edu-field="degree" data-edu-idx="${idx}" value="${esc(ed.degree)}" /></div>
+                    <div class="field"><label>Start month &amp; year</label><input class="inp" type="month" data-edu-start="${idx}" value="${esc(startMonth)}" /></div>
+                    <div class="field"><label>End month &amp; year</label><input class="inp" type="month" data-edu-end="${idx}" value="${esc(endMonth)}" /><span class="hint">Leave blank if ongoing (Present).</span></div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Description &amp; highlights (GPA, honors, coursework)</label>
+                  <textarea class="inp" style="min-height: 82px" data-edu-desc="${idx}" placeholder="e.g. Major: Computer Networking · GPA 3.64/4.0 · Thesis on Kubernetes automation">${esc(ed.description || '')}</textarea>
+                </div>
+              </div>
+            `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch">
+            <div>
+              <h3>Open-Source Releases &amp; Honors</h3>
+              <span style="font-size: 12.5px; color: var(--yard-muted)">Shown below Education cards on Home</span>
+            </div>
+            <button type="button" id="btn-add-hl" class="adm-btn adm-btn-line" style="min-height: 36px; padding: 0 12px">+ Add highlight</button>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tb">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Type</th>
+                  <th>Org · Year</th>
+                  <th>URL</th>
+                  <th style="width: 108px">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${hls
+                  .map(
+                    (h, idx) => `
+                  <tr>
+                    <td style="font-weight: 600">${esc(h.title)}</td>
+                    <td class="mono">${esc(h.badge || h.kind)}</td>
+                    <td class="tabular">${esc(h.org)}${h.year ? ` · ${esc(h.year)}` : ''}</td>
+                    <td style="color: var(--yard-muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${esc(h.url || 'None')}</td>
+                    <td style="white-space: nowrap">
+                      <span style="display: inline-flex; gap: 6px">
+                        <button type="button" class="icon-btn" data-edit-hl="${idx}" title="Edit highlight" aria-label="Edit ${esc(h.title)}">${ICON_EDIT}</button>
+                        <button type="button" class="icon-btn danger" data-del-hl="${idx}" title="Delete highlight" aria-label="Delete ${esc(h.title)}">${ICON_TRASH}</button>
+                      </span>
+                    </td>
+                  </tr>
+                `,
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+          ${
+            editHl
+              ? `
+            <div class="cb" style="background: var(--yard-surface); border-top: 2px solid var(--yard-border-strong); display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <strong>Editing: ${esc(editHl.title)}</strong>
+                <button type="button" id="btn-close-hl-edit" class="adm-btn adm-btn-ghost" style="min-height: 34px">Done</button>
+              </div>
+              <div class="grid2">
+                <div class="field"><label for="hl-title">Title</label><input id="hl-title" class="inp" value="${esc(editHl.title)}" /></div>
+                <div class="field">
+                  <label for="hl-kind">Type</label>
+                  ${renderCustomSelect({
+                    id: 'hl-kind',
+                    value: editHl.kind,
+                    ariaLabel: 'Highlight type',
+                    options: [
+                      { value: 'Helm Chart', label: 'Helm Chart', color: '#24527A' },
+                      { value: 'GitHub Org', label: 'GitHub Org', color: '#1B232B' },
+                      { value: 'Open Source', label: 'Open Source', color: '#2F6B5E' },
+                      { value: 'Honor', label: 'Honor', color: '#C99700' },
+                      { value: 'Award', label: 'Award', color: '#A6402B' },
+                    ],
+                  })}
+                </div>
+                <div class="field"><label for="hl-org">Organization / Registry</label><input id="hl-org" class="inp" value="${esc(editHl.org)}" placeholder="Artifact Hub" /></div>
+                <div class="field"><label for="hl-year">Year</label><input id="hl-year" class="inp" value="${esc(editHl.year)}" placeholder="2026" /></div>
+                <div class="field"><label for="hl-badge">Short stamp badge</label><input id="hl-badge" class="inp mono" value="${esc(editHl.badge || '')}" placeholder="HELM" /></div>
+                <div class="field"><label for="hl-url">Resource URL</label><input id="hl-url" class="inp" value="${esc(editHl.url || '')}" placeholder="https://..." /></div>
+                <div class="field" style="grid-column: 1 / -1"><label for="hl-summary">Summary</label><textarea id="hl-summary" class="inp" style="min-height: 72px">${esc(editHl.summary)}</textarea></div>
+              </div>
+            </div>
+          `
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btn-add-cert')?.addEventListener('click', () => {
+      stateData.certifications.push({
+        id: uid(),
+        name: 'New Certification',
+        issuer: 'Issuing Organization',
+        year: String(new Date().getFullYear()),
+        credentialUrl: '',
+      });
+      editingCertIndex = stateData.certifications.length - 1;
+      markDirty(true);
+      renderEducationAndCerts();
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-edit-cert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.editCert);
+        editingCertIndex = editingCertIndex === idx ? null : idx;
+        renderEducationAndCerts();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-del-cert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delCert);
+        stateData.certifications.splice(idx, 1);
+        editingCertIndex = null;
+        markDirty(true);
+        renderEducationAndCerts();
+      });
+    });
+
+    document.getElementById('btn-close-cert-edit')?.addEventListener('click', () => {
+      editingCertIndex = null;
+      renderEducationAndCerts();
+    });
+
+    if (editingCertIndex !== null && stateData.certifications[editingCertIndex]) {
+      const bindCert = (id: string, key: keyof Certification) => {
+        document.getElementById(id)?.addEventListener('input', (e) => {
+          const val = (e.target as HTMLInputElement).value;
+          (stateData.certifications[editingCertIndex!] as any)[key] = val;
+          markDirty(true);
+        });
+      };
+      bindCert('ec-name', 'name');
+      bindCert('ec-issuer', 'issuer');
+      bindCert('ec-year', 'year');
+      bindCert('ec-id', 'credentialId');
+      bindCert('ec-url', 'credentialUrl');
+    }
+
+    document.getElementById('btn-add-edu')?.addEventListener('click', () => {
+      stateData.education.push({
+        id: uid(),
+        school: 'University Name',
+        degree: 'Degree & Field of Study',
+        startYear: '2023',
+        endYear: '2025',
+        startDate: '2023-09',
+        endDate: '2025-06',
+        description: '',
+        logo: '',
+      });
+      markDirty(true);
+      renderEducationAndCerts();
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-edu-field]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const idx = Number(inp.dataset.eduIdx);
+        const key = inp.dataset.eduField as 'school' | 'degree';
+        stateData.education[idx][key] = inp.value;
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-edu-start], [data-edu-end]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const isStart = inp.hasAttribute('data-edu-start');
+        const idx = Number(isStart ? inp.dataset.eduStart : inp.dataset.eduEnd);
+        const item = stateData.education[idx];
+        const val = inp.value;
+        if (isStart) {
+          item.startDate = val;
+          item.startYear = val ? val.slice(0, 4) : '';
+        } else {
+          item.endDate = val;
+          item.endYear = val ? val.slice(0, 4) : '';
+        }
+        item.period = formatMonthRangePeriod(
+          item.startDate || (item.startYear ? `${item.startYear}-01` : ''),
+          item.endDate || (item.endYear ? `${item.endYear}-01` : ''),
+          item.endDate || item.endYear ? 'past' : 'current',
+        );
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLTextAreaElement>('[data-edu-desc]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        const idx = Number(ta.dataset.eduDesc);
+        stateData.education[idx].description = ta.value;
+        markDirty(true);
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-edu-upload-logo]').forEach((inp) => {
+      inp.addEventListener('change', async () => {
+        const idx = Number(inp.dataset.eduUploadLogo);
+        const file = inp.files?.[0];
+        if (!file) return;
+        try {
+          stateData.education[idx].logo = await runImageUpload(file, 'media', 400, inp, 'Uploading school logo...');
+          stateData.education[idx].logoFrame = { x: 50, y: 50, zoom: 1 };
+          markDirty(true);
+          renderEducationAndCerts();
+          openMediaByKey(`edu-logo:${idx}`);
+          showToast('School logo uploaded — adjust framing if needed');
+        } catch (err: any) {
+          showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+        }
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-edu-clear-logo]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = Number(btn.dataset.eduClearLogo);
+        stateData.education[idx].logo = '';
+        stateData.education[idx].logoFrame = undefined;
+        markDirty(true);
+        renderEducationAndCerts();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-del-edu]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delEdu);
+        stateData.education.splice(idx, 1);
+        markDirty(true);
+        renderEducationAndCerts();
+      });
+    });
+
+    document.getElementById('btn-add-hl')?.addEventListener('click', () => {
+      stateData.highlights.push({
+        id: `hl-${uid()}`,
+        title: 'New Open-Source Release',
+        kind: 'Open Source',
+        org: 'GitHub',
+        year: String(new Date().getFullYear()),
+        badge: 'OSS',
+        summary: 'Summary of the open-source chart, project milestone, or academic honor.',
+        url: '',
+      });
+      editingHighlightIndex = stateData.highlights.length - 1;
+      markDirty(true);
+      renderEducationAndCerts();
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-edit-hl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.editHl);
+        editingHighlightIndex = editingHighlightIndex === idx ? null : idx;
+        renderEducationAndCerts();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-del-hl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delHl);
+        stateData.highlights.splice(idx, 1);
+        editingHighlightIndex = null;
+        markDirty(true);
+        renderEducationAndCerts();
+      });
+    });
+
+    document.getElementById('btn-close-hl-edit')?.addEventListener('click', () => {
+      editingHighlightIndex = null;
+      renderEducationAndCerts();
+    });
+
+    if (editingHighlightIndex !== null && stateData.highlights[editingHighlightIndex]) {
+      const targetHl = stateData.highlights[editingHighlightIndex];
+      const bindHl = (id: string, fn: (val: string) => void) => {
+        document.getElementById(id)?.addEventListener('input', (e) => {
+          fn((e.target as HTMLInputElement | HTMLTextAreaElement).value);
+          markDirty(true);
+        });
+      };
+      bindHl('hl-title', (v) => (targetHl.title = v));
+      bindHl('hl-org', (v) => (targetHl.org = v));
+      bindHl('hl-year', (v) => (targetHl.year = v));
+      bindHl('hl-badge', (v) => (targetHl.badge = v));
+      bindHl('hl-url', (v) => (targetHl.url = v));
+      bindHl('hl-summary', (v) => (targetHl.summary = v));
+      document.getElementById('hl-kind')?.addEventListener('change', (e) => {
+        targetHl.kind = (e.target as HTMLSelectElement).value as HighlightKind;
+        markDirty(true);
+      });
+    }
+
+    wireCustomSelects(panelEl);
+    hydrateDropZoneLoadingStates(panelEl);
+  }
+
+  // =========================================================================
+  // PROJECTS MASTER-DETAIL
+  // =========================================================================
+  function renderProjects() {
+    const projs = stateData.projects;
+    if (activeProjectIndex >= projs.length) activeProjectIndex = Math.max(0, projs.length - 1);
+    const pj = projs[activeProjectIndex];
+    const heroCount = projs.filter((p) => p.featuredInHero).length;
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div class="card" style="flex: 1 1 320px; max-width: 400px; min-width: 0">
+          <div class="ch">
+            <div>
+              <h3>Project Containers</h3>
+              <span style="font-size: 12.5px; color: var(--yard-muted)">Drag or use arrows to set display order</span>
+            </div>
+            <button type="button" id="btn-add-proj" class="adm-btn adm-btn-ink" style="min-height: 36px">Add</button>
+          </div>
+          <div>
+            ${projs
+              .map((p, i) => {
+                const pal = CONTAINER_PALETTE[p.color] || CONTAINER_PALETTE.navy;
+                const on = i === activeProjectIndex;
+                const iconSrc = safeMediaSrc(p.icon);
+                return `
+                  <div class="proj-order-row ${on ? 'is-active' : ''}" draggable="true" data-proj-row="${i}">
+                    <button type="button" class="jobhead proj-order-pick" data-pick-proj="${i}" aria-pressed="${on ? 'true' : 'false'}">
+                      <span class="drag" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
+                      <span class="proj-order-idx">#${i + 1}</span>
+                      ${
+                        iconSrc
+                          ? `<span class="logo-frame" style="width: 34px; height: 34px; border-radius: 4px; border: 1px solid #C9D0D4; padding: 2px; flex: 0 0 auto"><img src="${esc(iconSrc)}" alt="" style="${esc(getImageFrameStyle(p.iconFrame, 'contain'))}" /></span>`
+                          : `<span style="width: 44px; height: 30px; border-radius: 2px; flex: 0 0 auto; background-color: ${pal.bg}; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 3px, transparent 3px 7px)"></span>`
+                      }
+                      <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
+                        <span style="font-weight: 700">${esc(p.title)}</span>
+                        <span style="font-size: 13px; color: var(--yard-muted)">${esc(p.status)}${p.featuredInHero ? ' · Hero' : ''}</span>
+                      </span>
+                    </button>
+                    <div class="proj-order-actions">
+                      <button type="button" class="icon-btn" data-proj-move="${i}:-1" title="Move up" aria-label="Move ${esc(p.title)} up" ${i === 0 ? 'disabled' : ''}>${ICON_UP}</button>
+                      <button type="button" class="icon-btn" data-proj-move="${i}:1" title="Move down" aria-label="Move ${esc(p.title)} down" ${i === projs.length - 1 ? 'disabled' : ''}>${ICON_DOWN}</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        ${
+          pj
+            ? `
+          <div class="card" style="flex: 3 1 560px; min-width: 0">
+            <div class="ch">
+              <h3>Edit ${esc(pj.title)}</h3>
+              <label class="toggle" title="Max 3 projects can be pinned to Hero stack (${heroCount}/3 pinned)">
+                <input type="checkbox" id="p-hero-pin" ${pj.featuredInHero ? 'checked' : ''} />
+                <span class="tr"></span>
+                Pin to Hero stack (${heroCount}/3)
+              </label>
+            </div>
+            <div class="cb" style="display: flex; flex-direction: column; gap: 18px">
+              <div class="grid2">
+                <div class="field"><label for="p-name">Project name</label><input id="p-name" class="inp" value="${esc(pj.title)}" /></div>
+                <div class="field">
+                  <label for="p-status">Status</label>
+                  ${renderCustomSelect({
+                    id: 'p-status',
+                    value: pj.status,
+                    ariaLabel: 'Project status',
+                    options: PROJECT_STATUS_OPTIONS.map((st) => ({
+                      value: st,
+                      label: st,
+                      color: getProjectStatusMeta(st).color,
+                    })),
+                  })}
+                </div>
+                <div class="field"><label for="p-code">ISO container code</label><input id="p-code" class="inp mono" value="${esc(pj.containerCode)}" /></div>
+                <div class="field"><label for="p-tags">Tech stack (comma separated)</label><input id="p-tags" class="inp" value="${esc((pj.tags || []).join(', '))}" /></div>
+              </div>
+
+              <div class="field">
+                <label>Container paint color</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  ${CONTAINER_COLORS.map((c) => {
+                    const pal = CONTAINER_PALETTE[c];
+                    const on = pj.color === c;
+                    return `<button type="button" class="swatch ${on ? 'on' : ''}" data-proj-color="${c}" aria-label="${esc(pal.label)}" aria-pressed="${on ? 'true' : 'false'}" style="background-color: ${pal.bg}"></button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+                <div class="field" style="flex: 0 0 112px">
+                  <label>Project icon</label>
+                  ${renderFramedDropZone({
+                    src: pj.icon || '',
+                    alt: `${pj.title} icon`,
+                    mediaKey: 'proj-icon',
+                    fit: 'contain',
+                    frame: pj.iconFrame,
+                    placeholder: 'Upload icon',
+                    inputAttrs: 'id="p-upload-icon"',
+                    clearAttrs: 'id="p-clear-icon"',
+                    clearLabel: 'Remove project icon',
+                    wrapStyle: 'width: 112px; height: 112px',
+                  })}
+                </div>
+                <div class="field" style="flex: 1 1 260px; max-width: 360px">
+                  <label>Project cover banner (card header)</label>
+                  ${renderFramedDropZone({
+                    src: pj.thumbnail || '',
+                    alt: `${pj.title} cover banner`,
+                    mediaKey: 'proj-thumb',
+                    fit: 'cover',
+                    frame: pj.thumbnailFrame,
+                    placeholder: 'Upload cover banner (16:9)',
+                    inputAttrs: 'id="p-upload-thumb"',
+                    clearAttrs: 'id="p-clear-thumb"',
+                    clearLabel: 'Remove cover banner',
+                    wrapStyle: 'width: 100%; aspect-ratio: 16 / 9',
+                  })}
+                </div>
+              </div>
+
+              <div class="field"><label for="p-short">Short summary (shown on yard card)</label><textarea id="p-short" class="inp" style="min-height: 76px">${esc(pj.shortDesc)}</textarea></div>
+              <div class="field"><label for="p-desc">Detailed description (shown in modal)</label><textarea id="p-desc" class="inp">${esc(pj.description)}</textarea></div>
+              <div class="field">
+                <label for="p-feats">Key features (one per line)</label>
+                <textarea id="p-feats" class="inp" style="min-height: 96px">${esc((pj.features || []).join('\n'))}</textarea>
+                <span class="hint">Rendered as bullet points inside the Project Detail modal.</span>
+              </div>
+
+              <div class="field">
+                <label>Modal screenshots (up to 4 images)</label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px">
+                  ${[0, 1, 2, 3]
+                    .map((slot) => {
+                      const m = pj.media?.[slot];
+                      const src = safeMediaSrc(m?.src);
+                      const frame = m ? { x: m.posX ?? 50, y: m.posY ?? 50, zoom: m.zoom ?? 1 } : undefined;
+                      return renderFramedDropZone({
+                        src,
+                        alt: `Screenshot ${slot + 1}`,
+                        mediaKey: `proj-img:${slot}`,
+                        fit: 'cover',
+                        frame,
+                        placeholder: slot === 0 ? 'Main image' : `Image ${slot + 1}`,
+                        inputAttrs: `data-proj-upload-img="${slot}"`,
+                        clearAttrs: `data-proj-clear-img="${slot}"`,
+                        clearLabel: `Remove screenshot ${slot + 1}`,
+                        wrapStyle: 'width: 100%; aspect-ratio: 4 / 3',
+                      });
+                    })
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="field"><label for="p-web">Website URL</label><input id="p-web" class="inp" value="${esc(pj.websiteUrl || '')}" placeholder="https://..." /><span class="hint">Leave blank to omit Website button.</span></div>
+                <div class="field"><label for="p-gh">GitHub URL</label><input id="p-gh" class="inp" value="${esc(pj.link || '')}" placeholder="https://github.com/QuanBlue/..." /></div>
+                <div class="field" style="grid-column: 1 / -1"><label for="p-yt">Demo video URL (YouTube / Vimeo / Loom / MP4)</label><input id="p-yt" class="inp" value="${esc(pj.videoUrl || '')}" placeholder="https://youtube.com/watch?v=..." /></div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--yard-line)">
+                <button type="button" id="btn-del-proj" class="adm-btn adm-btn-danger">Delete project</button>
+                <button type="button" id="btn-save-proj" class="adm-btn adm-btn-ink">Save</button>
+              </div>
+            </div>
+          </div>
+        `
+            : '<div class="card cb">Add a project container to begin.</div>'
+        }
+      </div>
+    `;
+
+    const moveProjectItem = (fromIdx: number, toIdx: number) => {
+      if (
+        fromIdx === toIdx ||
+        fromIdx < 0 ||
+        toIdx < 0 ||
+        fromIdx >= stateData.projects.length ||
+        toIdx >= stateData.projects.length
+      ) {
+        return;
+      }
+      const activeId = stateData.projects[activeProjectIndex]?.id;
+      const [moved] = stateData.projects.splice(fromIdx, 1);
+      stateData.projects.splice(toIdx, 0, moved);
+      activeProjectIndex = Math.max(0, stateData.projects.findIndex((p) => p.id === activeId));
+      markDirty(true);
+      logActivity(`Reordered project "${moved.title}" to #${toIdx + 1}`, moved.color);
+      renderProjects();
+    };
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-pick-proj]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeProjectIndex = Number(btn.dataset.pickProj);
+        renderProjects();
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-proj-move]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [idxStr, deltaStr] = (btn.dataset.projMove || '').split(':');
+        const idx = Number(idxStr);
+        const target = idx + Number(deltaStr);
+        moveProjectItem(idx, target);
+      });
+    });
+
+    let dragProjFrom: number | null = null;
+    panelEl.querySelectorAll<HTMLElement>('[data-proj-row]').forEach((row) => {
+      row.addEventListener('dragstart', (e) => {
+        dragProjFrom = Number(row.dataset.projRow);
+        row.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(dragProjFrom));
+        }
+      });
+      row.addEventListener('dragover', (e) => {
+        if (dragProjFrom === null) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        row.classList.add('is-drag-over');
+      });
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('is-drag-over');
+      });
+      row.addEventListener('drop', (e) => {
+        e.preventDefault();
+        row.classList.remove('is-drag-over');
+        const toIdx = Number(row.dataset.projRow);
+        const fromIdx = dragProjFrom;
+        dragProjFrom = null;
+        if (fromIdx !== null) moveProjectItem(fromIdx, toIdx);
+      });
+      row.addEventListener('dragend', () => {
+        dragProjFrom = null;
+        panelEl.querySelectorAll<HTMLElement>('[data-proj-row]').forEach((el) => {
+          el.classList.remove('is-dragging', 'is-drag-over');
+        });
+      });
+    });
+
+    document.getElementById('btn-add-proj')?.addEventListener('click', () => {
+      const id = `proj-${uid()}`;
+      stateData.projects.push({
+        id,
+        title: 'new-project',
+        status: 'In Development',
+        color: 'navy',
+        featuredInHero: false,
+        containerCode: generateIsoContainerCode('TQDU', id),
+        shortDesc: '',
+        description: '',
+        features: [],
+        tags: [],
+        link: '',
+        websiteUrl: '',
+        icon: '',
+        thumbnail: '',
+        media: [],
+        videoUrl: '',
+      });
+      activeProjectIndex = stateData.projects.length - 1;
+      markDirty(true);
+      logActivity('Added new project container', 'rust');
+      renderProjects();
+    });
+
+    if (!pj) return;
+
+    wireCustomSelects(panelEl);
+
+    document.getElementById('p-hero-pin')?.addEventListener('change', (e) => {
+      const cb = e.target as HTMLInputElement;
+      if (cb.checked && projs.filter((p) => p.featuredInHero).length >= 3) {
+        cb.checked = false;
+        showToast('Hero stack fits 3 project containers max — unpin another first.');
+        return;
+      }
+      pj.featuredInHero = cb.checked;
+      markDirty(true);
+      renderProjects();
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-proj-color]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pj.color = btn.dataset.projColor as ContainerColor;
+        markDirty(true);
+        renderProjects();
+      });
+    });
+
+    const bindProj = (id: string, cb: (v: string) => void) => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      if (!el) return;
+      const sync = () => {
+        cb(el.value);
+        markDirty(true);
+      };
+      el.addEventListener('input', sync);
+      el.addEventListener('change', sync);
+    };
+
+    bindProj('p-name', (v) => (pj.title = v));
+    bindProj('p-code', (v) => (pj.containerCode = v));
+    bindProj('p-short', (v) => (pj.shortDesc = v));
+    bindProj('p-desc', (v) => (pj.description = v));
+    bindProj('p-web', (v) => (pj.websiteUrl = v.trim()));
+    bindProj('p-gh', (v) => (pj.link = v.trim()));
+    bindProj('p-yt', (v) => (pj.videoUrl = v.trim()));
+    bindProj('p-tags', (v) => {
+      pj.tags = v.split(',').map((t) => t.trim()).filter(Boolean);
+    });
+    bindProj('p-feats', (v) => {
+      pj.features = v.split('\n').map((f) => f.trim()).filter(Boolean);
+    });
+    document.getElementById('p-status')?.addEventListener('change', (e) => {
+      pj.status = (e.target as HTMLSelectElement).value as ProjectStatus;
+      markDirty(true);
+      renderProjects();
+    });
+
+    document.getElementById('p-upload-icon')?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        pj.icon = await runImageUpload(file, 'projects', 400, inp, 'Uploading project icon...');
+        pj.iconFrame = { x: 50, y: 50, zoom: 1 };
+        markDirty(true);
+        renderProjects();
+        openMediaByKey('proj-icon');
+        showToast('Project icon uploaded — adjust framing if needed');
+      } catch (err: any) {
+        showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+      }
+    });
+
+    document.getElementById('p-clear-icon')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pj.icon = '';
+      pj.iconFrame = undefined;
+      markDirty(true);
+      renderProjects();
+    });
+
+    document.getElementById('p-upload-thumb')?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        pj.thumbnail = await runImageUpload(file, 'projects', 1200, inp, 'Uploading project cover...');
+        pj.thumbnailFrame = { x: 50, y: 50, zoom: 1 };
+        markDirty(true);
+        renderProjects();
+        openMediaByKey('proj-thumb');
+        showToast('Cover banner uploaded — adjust framing if needed');
+      } catch (err: any) {
+        showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+      }
+    });
+
+    document.getElementById('p-clear-thumb')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pj.thumbnail = '';
+      pj.thumbnailFrame = undefined;
+      markDirty(true);
+      renderProjects();
+    });
+
+    panelEl.querySelectorAll<HTMLInputElement>('[data-proj-upload-img]').forEach((inp) => {
+      inp.addEventListener('change', async () => {
+        const slot = Number(inp.dataset.projUploadImg);
+        const file = inp.files?.[0];
+        if (!file) return;
+        try {
+          const url = await runImageUpload(file, 'projects', 1600, inp, 'Uploading project screenshot...');
+          const list = [...(pj.media || [])];
+          list[slot] = { src: url, caption: `${pj.title} screenshot ${slot + 1}`, posX: 50, posY: 50, zoom: 1 };
+          pj.media = list.filter((m) => Boolean(m?.src));
+          const finalSlot = Math.max(0, pj.media.findIndex((m) => m.src === url));
+          markDirty(true);
+          renderProjects();
+          openMediaByKey(`proj-img:${finalSlot}`);
+          showToast('Screenshot uploaded — drag/zoom to frame');
+        } catch (err: any) {
+          showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+        }
+      });
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-proj-clear-img]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const slot = Number(btn.dataset.projClearImg);
+        pj.media.splice(slot, 1);
+        markDirty(true);
+        renderProjects();
+      });
+    });
+
+    document.getElementById('btn-del-proj')?.addEventListener('click', () => {
+      if (!window.confirm(`Delete project "${pj.title}"?`)) return;
+      stateData.projects.splice(activeProjectIndex, 1);
+      activeProjectIndex = 0;
+      markDirty(true);
+      logActivity(`Deleted project "${pj.title}"`, 'rust');
+      renderProjects();
+    });
+
+    document.getElementById('btn-save-proj')?.addEventListener('click', async () => {
+      const readVal = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null)?.value;
+      const webVal = readVal('p-web');
+      if (webVal !== undefined) pj.websiteUrl = webVal.trim();
+      const ghVal = readVal('p-gh');
+      if (ghVal !== undefined) pj.link = ghVal.trim();
+      const ytVal = readVal('p-yt');
+      if (ytVal !== undefined) pj.videoUrl = ytVal.trim();
+      const nameVal = readVal('p-name');
+      if (nameVal !== undefined) pj.title = nameVal;
+      const shortVal = readVal('p-short');
+      if (shortVal !== undefined) pj.shortDesc = shortVal;
+      const descVal = readVal('p-desc');
+      if (descVal !== undefined) pj.description = descVal;
+
+      try {
+        logActivity(`Updated project ${pj.title}`, pj.color);
+        await persistAll(`Saved ${pj.title}`);
+      } catch (err: any) {
+        showToast(`Error: ${err?.message || 'Save failed'}`);
+      }
+    });
+
+    hydrateDropZoneLoadingStates(panelEl);
+  }
+
+  // =========================================================================
+  // BROADCAST DECK & /USES PORT INFRASTRUCTURE
+  // =========================================================================
+  function renderBroadcastDeck() {
+    const deck = stateData.showcases;
+    if (activeShowcaseIndex >= deck.length) activeShowcaseIndex = Math.max(0, deck.length - 1);
+    const sc = deck[activeShowcaseIndex];
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div class="card" style="flex: 1 1 320px; max-width: 400px; min-width: 0">
+          <div class="ch">
+            <div>
+              <h3>Broadcast &amp; Mentoring Deck</h3>
+              <span style="font-size: 12.5px; color: var(--yard-muted)">Video demos (click-to-play YouTube/Vimeo/Loom) &amp; mentoring cards shown on Home</span>
+            </div>
+            <button type="button" id="btn-add-sc" class="adm-btn adm-btn-ink" style="min-height: 36px">+ Add item</button>
+          </div>
+          <div>
+              ${deck
+                .map((item, i) => {
+                  const pal = CONTAINER_PALETTE[item.color] || CONTAINER_PALETTE.navy;
+                  const on = i === activeShowcaseIndex;
+                  return `
+                    <div class="proj-order-row ${on ? 'is-active' : ''}">
+                    <button type="button" class="jobhead proj-order-pick" data-pick-sc="${i}" aria-pressed="${on}">
+                      <span class="proj-order-idx">#${i + 1}</span>
+                      <span class="sw" aria-hidden="true" style="background-color: ${pal.bg}; width: 32px; height: 24px"></span>
+                      <span style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; text-align: left">
+                        <span style="font-weight: 700; font-size: 14px">${esc(item.title)}</span>
+                        <span style="font-size: 12px; color: var(--yard-muted)">${esc(item.kind)}${item.date ? ` · ${esc(item.date)}` : ''}</span>
+                      </span>
+                    </button>
+                    </div>
+                  `;
+                })
+                .join('') || '<div style="padding: 14px; font-size: 14px; color: var(--yard-muted)">No showcase items yet.</div>'}
+            </div>
+        </div>
+
+            ${
+              sc
+                ? `
+              <div class="card" style="flex: 3 1 560px; min-width: 0">
+                <div class="ch">
+                  <h3>Edit ${esc(sc.title)}</h3>
+                  <button type="button" id="btn-del-sc" class="adm-btn adm-btn-danger" style="min-height: 34px">Delete item</button>
+                </div>
+                <div class="cb" style="display: grid; gap: 16px">
+                <div class="grid2">
+                  <div class="field"><label for="sc-title">Title</label><input id="sc-title" class="inp" value="${esc(sc.title)}" /></div>
+                  <div class="field">
+                    <label for="sc-kind">Kind</label>
+                    ${renderCustomSelect({
+                      id: 'sc-kind',
+                      value: sc.kind,
+                      ariaLabel: 'Showcase kind',
+                      options: [
+                        { value: 'Video Demo', label: 'Video Demo', color: '#A6402B' },
+                        { value: 'Mentoring', label: 'Mentoring', color: '#C99700' },
+                        { value: 'Tech Talk', label: 'Tech Talk', color: '#24527A' },
+                        { value: 'Workshop', label: 'Workshop', color: '#2F6B5E' },
+                      ],
+                    })}
+                  </div>
+                  <div class="field"><label for="sc-date">Date / period</label><input id="sc-date" class="inp" value="${esc(sc.date || '')}" placeholder="2026" /></div>
+                  <div class="field"><label for="sc-tags">Tags (comma separated)</label><input id="sc-tags" class="inp" value="${esc((sc.tags || []).join(', '))}" /></div>
+                  <div class="field"><label for="sc-video">Video URL (optional)</label><input id="sc-video" class="inp" value="${esc(sc.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=..." /></div>
+                  <div class="field"><label for="sc-link">Action link URL</label><input id="sc-link" class="inp" value="${esc(sc.linkUrl || '')}" placeholder="https://..." /></div>
+                  <div class="field"><label for="sc-link-lbl">Action link label</label><input id="sc-link-lbl" class="inp" value="${esc(sc.linkLabel || '')}" placeholder="Visit resource" /></div>
+                </div>
+                <div class="field">
+                  <label>Container color</label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    ${CONTAINER_COLORS.map((c) => {
+                      const pal = CONTAINER_PALETTE[c];
+                      const on = sc.color === c;
+                      return `<button type="button" class="swatch ${on ? 'on' : ''}" data-sc-color="${c}" aria-label="${esc(pal.label)}" aria-pressed="${on ? 'true' : 'false'}" style="background-color: ${pal.bg}"></button>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="field"><label for="sc-summary">Summary</label><textarea id="sc-summary" class="inp" style="min-height: 78px">${esc(sc.summary)}</textarea></div>
+                </div>
+              </div>
+            `
+                : ''
+            }
+      </div>
+    `;
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-pick-sc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeShowcaseIndex = Number(btn.dataset.pickSc);
+        renderBroadcastDeck();
+      });
+    });
+
+    document.getElementById('btn-add-sc')?.addEventListener('click', () => {
+      stateData.showcases.push({
+        id: `deck-${uid()}`,
+        title: 'New Video Demo or Talk',
+        kind: 'Video Demo',
+        color: CONTAINER_COLORS[stateData.showcases.length % CONTAINER_COLORS.length],
+        date: String(new Date().getFullYear()),
+        summary: 'Concise description of what is demonstrated or taught.',
+        videoUrl: '',
+        linkUrl: '',
+        linkLabel: 'Watch / View ↗',
+        tags: ['DevOps'],
+      });
+      activeShowcaseIndex = stateData.showcases.length - 1;
+      markDirty(true);
+      renderBroadcastDeck();
+    });
+
+    if (sc) {
+      document.getElementById('btn-del-sc')?.addEventListener('click', () => {
+        stateData.showcases.splice(activeShowcaseIndex, 1);
+        activeShowcaseIndex = Math.max(0, activeShowcaseIndex - 1);
+        markDirty(true);
+        renderBroadcastDeck();
+      });
+      const bindSc = (elId: string, fn: (v: string) => void) => {
+        document.getElementById(elId)?.addEventListener('input', (e) => {
+          fn((e.target as HTMLInputElement | HTMLTextAreaElement).value);
+          markDirty(true);
+        });
+      };
+      bindSc('sc-title', (v) => (sc.title = v));
+      bindSc('sc-date', (v) => (sc.date = v.trim() || undefined));
+      bindSc('sc-tags', (v) => (sc.tags = v.split(',').map((t) => t.trim()).filter(Boolean)));
+      bindSc('sc-video', (v) => (sc.videoUrl = v.trim() || undefined));
+      bindSc('sc-link', (v) => (sc.linkUrl = v.trim() || undefined));
+      bindSc('sc-link-lbl', (v) => (sc.linkLabel = v.trim() || undefined));
+      bindSc('sc-summary', (v) => (sc.summary = v));
+      document.getElementById('sc-kind')?.addEventListener('change', (e) => {
+        sc.kind = (e.target as HTMLSelectElement).value as ShowcaseKind;
+        markDirty(true);
+      });
+      panelEl.querySelectorAll<HTMLButtonElement>('[data-sc-color]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sc.color = btn.dataset.scColor as ContainerColor;
+          markDirty(true);
+          renderBroadcastDeck();
+        });
+      });
+    }
+
+  }
+
+  // =========================================================================
+  // BLOG LIST & HYBRID MARKDOWN EDITOR
+  // =========================================================================
+  function createNewBlogPostAndEdit() {
+    const id = `post-${uid()}`;
+    const newPost: BlogPostItem = {
+      id,
+      slug: id,
+      title: 'New Engineering Field Note',
+      description: '',
+      pubDate: new Date().toISOString().slice(0, 10),
+      category: 'Kubernetes',
+      tags: [],
+      draft: true,
+      pinned: false,
+      containerCode: generateIsoContainerCode('TQBU', id),
+      content: '## Overview\n\nWrite your engineering notes here.\n\n```yaml title="example.yaml"\napiVersion: v1\nkind: ConfigMap\n```\n\n> [!warning] Double-check cluster context before applying manifests.',
+      source: 'cms',
+    };
+    stateData.blog = [newPost, ...stateData.blog];
+    editingPostSlug = newPost.slug;
+    activeSection = 'editor';
+    editorMode = 'split';
+    markDirty(true);
+    renderStudio();
+  }
+
+  function renderBlogList() {
+    const allPosts = getAllAdminPosts();
+    const shown = allPosts.filter((p) =>
+      blogFilter === 'all' ? true : blogFilter === 'pub' ? !p.draft : Boolean(p.draft),
+    );
+    const repoSet = new Set(
+      (((window as any).__REPO_BLOG_POSTS__ || []) as BlogPostItem[]).map((p) => p.slug),
+    );
+
+    panelEl.innerHTML = `
+      <div class="sec card">
+        <div class="ch" style="flex-wrap: wrap">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button type="button" data-blog-tab="all" class="adm-btn ${blogFilter === 'all' ? 'adm-btn-ink' : 'adm-btn-ghost'}" style="min-height: 36px">All (${allPosts.length})</button>
+            <button type="button" data-blog-tab="pub" class="adm-btn ${blogFilter === 'pub' ? 'adm-btn-ink' : 'adm-btn-ghost'}" style="min-height: 36px">Published (${allPosts.filter((p) => !p.draft).length})</button>
+            <button type="button" data-blog-tab="draft" class="adm-btn ${blogFilter === 'draft' ? 'adm-btn-ink' : 'adm-btn-ghost'}" style="min-height: 36px">Drafts (${allPosts.filter((p) => p.draft).length})</button>
+          </div>
+          <button type="button" id="btn-new-post" class="adm-btn adm-btn-ink">Write new article</button>
+        </div>
+
+        <div style="overflow-x: auto">
+          <table class="tb">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Topic</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th style="width: 112px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${shown
+                .map((p) => {
+                  const topic = resolveTopicMeta(p.category);
+                  const viewHref = repoSet.has(p.slug)
+                    ? `/blog/${encodeURIComponent(p.slug)}/`
+                    : `/blog/view?slug=${encodeURIComponent(p.slug)}`;
+                  return `
+                    <tr>
+                      <td>
+                        <button type="button" data-edit-post="${esc(p.slug)}" style="cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--yard-ink); text-align: left">
+                          ${esc(p.title)}
+                        </button>
+                        ${p.source === 'repo' ? ' <span class="pill planned" style="margin-left: 6px; height: 22px; font-size: 11px">Git .md</span>' : ''}
+                      </td>
+                      <td>
+                        <span style="display: inline-flex; align-items: center; gap: 8px">
+                          <span style="width: 10px; height: 10px; border-radius: 1px; background: ${topic.color}"></span>
+                          ${esc(topic.label)}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="pill ${p.draft ? 'draft' : 'pub'}">${p.draft ? 'Draft' : 'Published'}</span>
+                      </td>
+                      <td style="color: var(--yard-muted); white-space: nowrap">${p.draft ? 'Not published' : esc(formatDisplayDate(p.pubDate))}</td>
+                      <td style="white-space: nowrap">
+                        <span style="display: inline-flex; gap: 6px">
+                          <button type="button" class="icon-btn" data-edit-post="${esc(p.slug)}" title="Edit article" aria-label="Edit article">${ICON_EDIT}</button>
+                          <a class="icon-btn" href="${esc(safeHref(viewHref, '/blog/'))}" target="_blank" rel="noopener noreferrer" title="View article" aria-label="View article">${ICON_EYE}</a>
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-blog-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        blogFilter = btn.dataset.blogTab as 'all' | 'pub' | 'draft';
+        renderBlogList();
+      });
+    });
+
+    document.getElementById('btn-new-post')?.addEventListener('click', createNewBlogPostAndEdit);
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-edit-post]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editingPostSlug = btn.dataset.editPost || null;
+        activeSection = 'editor';
+        editorMode = 'split';
+        renderStudio();
+      });
+    });
+  }
+
+  function renderBlogEditor() {
+    if (!editingPostSlug) {
+      activeSection = 'blog';
+      renderStudio();
+      return;
+    }
+    const post = ensureEditablePost(editingPostSlug);
+    const topicOptions = getAvailableBlogTopics(post.category);
+    const topicMeta = resolveTopicMeta(post.category);
+    const coverSrc = safeMediaSrc(post.coverImage);
+    const repoSet = new Set(
+      (((window as any).__REPO_BLOG_POSTS__ || []) as BlogPostItem[]).map((p) => p.slug),
+    );
+    const fullPreviewUrl = repoSet.has(post.slug)
+      ? `/blog/${encodeURIComponent(post.slug)}/`
+      : `/blog/view?slug=${encodeURIComponent(post.slug)}`;
+
+    panelEl.innerHTML = `
+      <div class="sec" style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <button type="button" id="btn-back-blog" class="adm-btn adm-btn-ghost" style="padding-left: 6px">← Back to articles</button>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+            <span id="editor-status-pill" class="pill ${post.draft ? 'draft' : 'pub'}">${post.draft ? 'Draft' : 'Published'}</span>
+            <div class="seg" role="tablist" aria-label="Editor layout mode">
+              <button type="button" id="btn-mode-write" data-editor-mode="write" class="${editorMode === 'write' ? 'on' : ''}">Write</button>
+              <button type="button" id="btn-mode-split" data-editor-mode="split" class="${editorMode === 'split' ? 'on' : ''}">Live Split</button>
+              <button type="button" id="btn-mode-preview" data-editor-mode="preview" class="${editorMode === 'preview' ? 'on' : ''}">Preview</button>
+            </div>
+            <button type="button" id="btn-post-draft" class="adm-btn adm-btn-line" style="min-height: 40px">Save draft</button>
+            <button type="button" id="btn-post-pub" class="adm-btn adm-btn-ink" style="min-height: 40px">Publish</button>
+          </div>
+        </div>
+
+        <div class="card cb" style="display: flex; flex-direction: column; gap: 12px">
+          <input id="b-title" class="inp" aria-label="Article title" value="${esc(post.title)}" style="font-size: 24px; font-weight: 800; min-height: 54px; font-variation-settings: 'wdth' 88" />
+          <div class="field">
+            <label for="b-desc">Short summary (excerpt)</label>
+            <input id="b-desc" class="inp" value="${esc(post.description)}" />
+          </div>
+        </div>
+
+        <div id="blog-workspace" class="blog-workspace" data-mode="${editorMode}">
+          <div id="blog-write-pane" class="blog-write-pane">
+            <div class="mdbar" role="toolbar" aria-label="Markdown formatting">
+              <button type="button" data-md="bold" aria-label="Bold">B</button>
+              <button type="button" data-md="italic" aria-label="Italic" style="font-style: italic">I</button>
+              <button type="button" data-md="h2" aria-label="Hold Heading">H2</button>
+              <button type="button" data-md="list" aria-label="List">• —</button>
+              <button type="button" data-md="link" aria-label="Link">Link</button>
+              <button type="button" data-md="image" aria-label="Image upload">Image</button>
+              <button type="button" data-md="code" aria-label="Code manifest" class="mono">{ }</button>
+              <button type="button" data-md="warn" aria-label="Warning placard">Placard !</button>
+            </div>
+            <textarea id="b-body" class="inp mono" aria-label="Article body in Markdown" style="min-height: 520px; border-radius: 0 0 4px 4px; font-size: 14.5px; line-height: 1.7">${esc(post.content)}</textarea>
+            <input id="b-inline-img-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          </div>
+
+          <div id="blog-preview-pane" class="card blog-preview-pane">
+            <div class="ch" style="padding: 12px 18px; background: var(--yard-surface)">
+              <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">
+                <span id="bp-topic-swatch" style="width: 10px; height: 10px; border-radius: 1px; background: ${topicMeta.color}"></span>
+                <span id="bp-topic">${esc(topicMeta.label)}</span>
+                <span style="color: var(--yard-muted)">·</span>
+                <span id="bp-read" style="color: var(--yard-muted)">${esc(formatReadingTimeLabel(post.content))}</span>
+              </span>
+              <a id="bp-reader-link" href="${esc(safeHref(fullPreviewUrl, '/blog/'))}" target="_blank" rel="noopener noreferrer" style="font-size: 13px; font-weight: 600">Reader view ↗</a>
+            </div>
+            <div class="cb blog-preview-scroll">
+              <h2 id="bp-title" class="stencil" style="margin: 0 0 8px; font-size: 32px; line-height: 1.05">${esc(post.title)}</h2>
+              <p id="bp-desc" style="margin: 0 0 18px; font-size: 16px; color: var(--yard-muted)">${esc(post.description)}</p>
+              <div id="bp-cover-wrap" style="margin-bottom: 18px">
+                ${coverSrc ? `<div class="post-cover-frame"><img src="${esc(coverSrc)}" alt="Cover preview" style="${esc(getImageFrameStyle(post.coverFrame, 'cover'))}" /></div>` : ''}
+              </div>
+              <div id="bp-prose" class="prose">${renderMarkdown(post.content)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" style="align-items: stretch">
+          <div class="card">
+            <div class="ch">
+              <h3>Cargo Metadata</h3>
+            </div>
+            <div class="cb" style="display: flex; flex-direction: column; gap: 14px">
+              <div class="field">
+                <label for="b-topic">Topic</label>
+                ${renderCustomSelect({
+                  id: 'b-topic',
+                  value: post.category,
+                  ariaLabel: 'Article topic',
+                  options: topicOptions.map((t) => ({
+                    value: t,
+                    label: t,
+                    color: resolveTopicMeta(t).color,
+                  })),
+                  creatable: { placeholder: 'New topic name...', buttonLabel: '+ Add' },
+                })}
+                <span class="hint">Container color is assigned by topic. Pick existing or add a custom topic inside the menu.</span>
+              </div>
+              <div class="field">
+                <label for="b-slug">Slug</label>
+                <input id="b-slug" class="inp mono" value="${esc(post.slug)}" />
+                <span class="hint" id="b-slug-hint">thanhquan.dev/blog/${esc(post.slug)}</span>
+              </div>
+              <div class="field">
+                <label for="b-repo">Repository URL (optional)</label>
+                <input id="b-repo" class="inp" value="${esc(post.projectRepo || '')}" placeholder="https://github.com/QuanBlue/..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h3>Schedule &amp; Cover</h3></div>
+            <div class="cb" style="display: flex; flex-direction: column; gap: 14px">
+              <div class="field"><label for="b-date">Docked date</label><input id="b-date" class="inp" type="date" value="${esc(post.pubDate.slice(0, 10))}" /></div>
+              <label class="toggle">
+                <input type="checkbox" id="b-pin" ${post.pinned ? 'checked' : ''} />
+                <span class="tr"></span>
+                Pin to top of blog
+              </label>
+              <div class="field">
+                <label>Cover image (optional)</label>
+                ${renderFramedDropZone({
+                  src: coverSrc,
+                  alt: 'Cover preview',
+                  mediaKey: 'blog-cover',
+                  fit: 'cover',
+                  frame: post.coverFrame,
+                  placeholder: 'Click to upload cover image',
+                  inputAttrs: 'id="b-cover-file"',
+                  clearAttrs: 'id="btn-clear-cover"',
+                  clearLabel: 'Remove cover image',
+                  wrapStyle: 'width: 100%; max-width: 320px; aspect-ratio: 16 / 9',
+                })}
+              </div>
+              <div style="margin-top: auto; padding-top: 8px">
+                <button type="button" id="btn-post-del" class="adm-btn adm-btn-danger">Delete article</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const workspace = document.getElementById('blog-workspace');
+    const bpTitle = document.getElementById('bp-title');
+    const bpDesc = document.getElementById('bp-desc');
+    const bpProse = document.getElementById('bp-prose');
+    const bpRead = document.getElementById('bp-read');
+    const bpTopic = document.getElementById('bp-topic');
+    const bpSwatch = document.getElementById('bp-topic-swatch');
+    const bpCoverWrap = document.getElementById('bp-cover-wrap');
+    const bpReaderLink = document.getElementById('bp-reader-link') as HTMLAnchorElement | null;
+
+    function syncBlogLivePreview() {
+      const tm = resolveTopicMeta(post.category);
+      if (bpTitle) bpTitle.textContent = post.title || 'Untitled Article';
+      if (bpDesc) bpDesc.textContent = post.description || '';
+      if (bpTopic) bpTopic.textContent = tm.label;
+      if (bpSwatch) bpSwatch.style.background = tm.color;
+      if (bpRead) bpRead.textContent = formatReadingTimeLabel(post.content);
+      if (bpProse) bpProse.innerHTML = renderMarkdown(post.content);
+      if (bpCoverWrap) {
+        const curCover = safeMediaSrc(post.coverImage);
+        bpCoverWrap.innerHTML = curCover
+          ? `<div class="post-cover-frame"><img src="${esc(curCover)}" alt="Cover preview" style="${esc(getImageFrameStyle(post.coverFrame, 'cover'))}" /></div>`
+          : '';
+      }
+    }
+
+    wireCustomSelects(panelEl, (rawTopic) => {
+      const clean = rawTopic.trim();
+      if (!clean) return;
+      if (!customBlogTopics.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+        customBlogTopics.push(clean);
+      }
+      post.category = clean;
+      markDirty(true);
+      renderBlogEditor();
+      showToast(`Topic "${clean}" added & selected`);
+    });
+
+    document.getElementById('btn-back-blog')?.addEventListener('click', () => {
+      activeSection = 'blog';
+      renderStudio();
+    });
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-editor-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editorMode = btn.dataset.editorMode as 'split' | 'write' | 'preview';
+        if (workspace) workspace.dataset.mode = editorMode;
+        panelEl.querySelectorAll<HTMLButtonElement>('[data-editor-mode]').forEach((b) => {
+          b.classList.toggle('on', b.dataset.editorMode === editorMode);
+        });
+        syncBlogLivePreview();
+      });
+    });
+
+    const titleInp = document.getElementById('b-title') as HTMLInputElement;
+    titleInp?.addEventListener('input', () => {
+      post.title = titleInp.value;
+      markDirty(true);
+      syncBlogLivePreview();
+    });
+    document.getElementById('b-desc')?.addEventListener('input', (e) => {
+      post.description = (e.target as HTMLInputElement).value;
+      markDirty(true);
+      syncBlogLivePreview();
+    });
+    document.getElementById('b-date')?.addEventListener('change', (e) => {
+      post.pubDate = (e.target as HTMLInputElement).value;
+      markDirty(true);
+    });
+    document.getElementById('b-pin')?.addEventListener('change', (e) => {
+      post.pinned = (e.target as HTMLInputElement).checked;
+      markDirty(true);
+    });
+    document.getElementById('b-topic')?.addEventListener('change', (e) => {
+      post.category = (e.target as HTMLSelectElement).value;
+      markDirty(true);
+      syncBlogLivePreview();
+    });
+    document.getElementById('b-slug')?.addEventListener('input', (e) => {
+      const next = slugify((e.target as HTMLInputElement).value);
+      post.slug = next;
+      editingPostSlug = next;
+      const hint = document.getElementById('b-slug-hint');
+      if (hint) hint.textContent = `thanhquan.dev/blog/${next}`;
+      if (bpReaderLink) {
+        bpReaderLink.href = safeHref(
+          repoSet.has(next) ? `/blog/${encodeURIComponent(next)}/` : `/blog/view?slug=${encodeURIComponent(next)}`,
+          '/blog/',
+        );
+      }
+      markDirty(true);
+    });
+    document.getElementById('b-repo')?.addEventListener('input', (e) => {
+      post.projectRepo = (e.target as HTMLInputElement).value.trim();
+      markDirty(true);
+    });
+
+    const bodyTa = document.getElementById('b-body') as HTMLTextAreaElement | null;
+    bodyTa?.addEventListener('input', () => {
+      post.content = bodyTa.value;
+      markDirty(true);
+      syncBlogLivePreview();
+    });
+
+    const insertAtCursor = (before: string, after = '', placeholder = '') => {
+      if (!bodyTa) return;
+      const start = bodyTa.selectionStart;
+      const end = bodyTa.selectionEnd;
+      const sel = bodyTa.value.slice(start, end) || placeholder;
+      const next = bodyTa.value.slice(0, start) + before + sel + after + bodyTa.value.slice(end);
+      bodyTa.value = next;
+      post.content = next;
+      bodyTa.focus();
+      const pos = start + before.length + sel.length;
+      bodyTa.setSelectionRange(pos, pos);
+      markDirty(true);
+      syncBlogLivePreview();
+    };
+
+    panelEl.querySelectorAll<HTMLButtonElement>('[data-md]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.md;
+        if (kind === 'bold') insertAtCursor('**', '**', 'bold text');
+        else if (kind === 'italic') insertAtCursor('*', '*', 'italic text');
+        else if (kind === 'h2') insertAtCursor('\n## ', '\n', 'New Hold Heading');
+        else if (kind === 'list') insertAtCursor('\n- ', '', 'List item');
+        else if (kind === 'link') {
+          const url = window.prompt('Destination URL (https://...):', 'https://');
+          if (url) insertAtCursor('[', `](${url})`, 'link label');
+        } else if (kind === 'image') {
+          document.getElementById('b-inline-img-upload')?.click();
+        } else if (kind === 'code') {
+          insertAtCursor('\n```yaml title="manifest.yaml"\n', '\n```\n', 'key: value');
+        } else if (kind === 'warn') {
+          insertAtCursor('\n> [!warning] ', '\n', 'Operational warning message');
+        }
+      });
+    });
+
+    document.getElementById('b-inline-img-upload')?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        const url = await runImageUpload(file, 'blog', 1600, inp, 'Uploading inline image...');
+        insertAtCursor(`\n![${file.name.replace(/\.[^.]+$/, '')}](${url})\n`, '', '');
+        showToast('Inserted image into Markdown');
+      } catch (err: any) {
+        showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+      }
+    });
+
+    document.getElementById('b-cover-file')?.addEventListener('change', async (e) => {
+      const inp = e.target as HTMLInputElement;
+      const file = inp.files?.[0];
+      if (!file) return;
+      try {
+        post.coverImage = await runImageUpload(file, 'blog', 1600, inp, 'Uploading cover image...');
+        post.coverFrame = { x: 50, y: 50, zoom: 1 };
+        markDirty(true);
+        renderBlogEditor();
+        openMediaByKey('blog-cover');
+        showToast('Cover image ready — adjust framing if needed');
+      } catch (err: any) {
+        showToast(`Upload blocked: ${err?.message || 'Invalid image'}`);
+      }
+    });
+
+    document.getElementById('btn-clear-cover')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      post.coverImage = '';
+      post.coverFrame = undefined;
+      markDirty(true);
+      renderBlogEditor();
+    });
+
+    document.getElementById('btn-post-draft')?.addEventListener('click', async () => {
+      post.draft = true;
+      post.updatedDate = new Date().toISOString().slice(0, 10);
+      try {
+        logActivity(`Saved draft "${post.title}"`, 'gold');
+        await persistAll('Saved as draft');
+        const pill = document.getElementById('editor-status-pill');
+        if (pill) {
+          pill.textContent = 'Draft';
+          pill.className = 'pill draft';
+        }
+      } catch (err: any) {
+        showToast(`Error: ${err?.message || 'Save failed'}`);
+      }
+    });
+
+    document.getElementById('btn-post-pub')?.addEventListener('click', async () => {
+      post.draft = false;
+      post.updatedDate = new Date().toISOString().slice(0, 10);
+      try {
+        logActivity(`Published "${post.title}"`, 'purple');
+        await persistAll('Published article');
+        const pill = document.getElementById('editor-status-pill');
+        if (pill) {
+          pill.textContent = 'Published';
+          pill.className = 'pill pub';
+        }
+      } catch (err: any) {
+        showToast(`Error: ${err?.message || 'Publish failed'}`);
+      }
+    });
+
+    document.getElementById('btn-post-del')?.addEventListener('click', () => {
+      if (!window.confirm(`Delete "${post.title}"?`)) return;
+      stateData.blog = stateData.blog.filter((p) => p.slug !== post.slug);
+      editingPostSlug = null;
+      activeSection = 'blog';
+      markDirty(true);
+      logActivity(`Removed article "${post.title}"`, 'rust');
+      renderStudio();
+    });
+
+    hydrateDropZoneLoadingStates(panelEl);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllCustomSelects();
+      if (avmEl && !avmEl.hidden) {
+        closeAvatarEditorModal();
+      }
+    }
+  });
+
+  evaluateAuthState();
+</script>
