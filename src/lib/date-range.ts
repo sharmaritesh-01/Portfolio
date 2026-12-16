@@ -167,14 +167,14 @@ export function formatDisplayDate(raw?: string | null): string {
 export function formatShortCodeDate(raw?: string | null): string {
   const s = String(raw ?? '').trim();
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (iso) return `TQ ${iso[3]}${iso[2]}`;
+  if (iso) return `RS ${iso[3]}${iso[2]}`;
   const d = new Date(s);
   if (!Number.isNaN(d.getTime())) {
     const dd = String(d.getUTCDate()).padStart(2, '0');
     const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-    return `TQ ${dd}${mm}`;
+    return `RS ${dd}${mm}`;
   }
-  return 'TQ 0000';
+  return 'RS 0000';
 }
 
 export function normalizeDateInputValue(raw?: string | null): string {
