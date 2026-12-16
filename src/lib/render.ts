@@ -90,7 +90,7 @@ export function renderHeroContainerStack(projects: Project[]): string {
           <span class="cable" aria-hidden="true"></span>
           <span class="spreader" aria-hidden="true"></span>
           <a class="box" href="/blog/" style="--c: #C99700; color: #1B232B">
-            <span class="code" style="color: #1B232B">TQBU 000006 0</span>
+            <span class="code" style="color: #1B232B">RSBU 000006 0</span>
             <span class="bname" style="color: #1B232B">Blog</span>
           </a>
         </div>
@@ -249,14 +249,14 @@ export function renderCrewAvatar(data: PortfolioData): string {
   if (url) {
     return `<div class="id-avatar-frame"><img src="${esc(url)}" alt="${esc(data.identity.name)} portrait" class="id-avatar-img" style="${esc(getAvatarImageStyle(data.identity))}" width="320" height="400" loading="eager" /></div>`;
   }
-  const initials = String(data.identity.name || 'TQ')
+  const initials = String(data.identity.name || 'RS')
     .trim()
     .split(/\s+/)
     .slice(-2)
     .map((w) => w[0] || '')
     .join('')
     .toUpperCase();
-  return `<div class="id-avatar-empty" aria-label="Profile portrait placeholder"><span class="stencil">${esc(initials || 'TQ')}</span><span>CREW ID · ${esc(data.identity.homePort)}</span></div>`;
+  return `<div class="id-avatar-empty" aria-label="Profile portrait placeholder"><span class="stencil">${esc(initials || 'RS')}</span><span>CREW ID · ${esc(data.identity.homePort)}</span></div>`;
 }
 
 export function renderCrewSeal(identity: Identity): string {
@@ -320,12 +320,12 @@ export function sortExperienceForVoyage(items: ExperienceItem[]): ExperienceItem
 }
 
 function companyInitials(company: string, role: string): string {
-  const src = String(company || role || 'TQ').trim();
+  const src = String(company || role || 'RS').trim();
   const words = src.split(/[\s.,/-]+/).filter(Boolean);
   if (words.length >= 2) {
     return `${words[0][0] || ''}${words[1][0] || ''}`.toUpperCase();
   }
-  return src.slice(0, 2).toUpperCase() || 'TQ';
+  return src.slice(0, 2).toUpperCase() || 'RS';
 }
 
 export function computeVoyageProgress(rectTop: number, rectHeight: number, viewportHeight: number): number {
@@ -1184,7 +1184,7 @@ export function renderCertificationPlate(certs: Certification[]): string {
   return `
     <div class="plate-head">
       <span class="engrave stencil plate-title">Certification Plate</span>
-      <span class="engrave plate-serial">TQ-CERT 2026</span>
+      <span class="engrave plate-serial">RS-CERT 2026</span>
     </div>
     <div class="plate-body">
       ${rows}
@@ -1626,7 +1626,7 @@ export function renderBlogPostEntries(
     return `<div class="blog-grid-cards">${posts
       .map((p, idx) => {
         const meta = resolveTopicMeta(p.category);
-        const code = p.containerCode || generateIsoContainerCode('TQBU', p.slug);
+        const code = p.containerCode || generateIsoContainerCode('RSBU', p.slug);
         const href = getBlogPostUrl(p, staticSlugs);
         const read = formatReadingTimeLabel(p.content);
         const dateStr = formatDisplayDate(p.pubDate);
