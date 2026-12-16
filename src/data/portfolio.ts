@@ -405,16 +405,16 @@ export function getAvatarImageStyle(identity?: Partial<Identity> | null): string
   return `object-position: ${x}% ${y}%; transform: scale(${zoom}); transform-origin: ${x}% ${y}%;`;
 }
 
-export function generateIsoContainerCode(prefix: 'TQDU' | 'TQGU' | 'TQBU', seed: string, checkDigit?: number): string {
+export function generateIsoContainerCode(prefix: 'RSDU' | 'RSGU' | 'RSBU', seed: string, checkDigit?: number): string {
   let hash = 0;
   const clean = String(seed || 'container');
   for (let i = 0; i < clean.length; i++) {
     hash = ((hash << 5) - hash + clean.charCodeAt(i)) | 0;
   }
   const abs = Math.abs(hash);
-  if (prefix === 'TQBU') {
+  if (prefix === 'RSBU') {
     const hex = (abs >>> 0).toString(16).toUpperCase().padStart(6, '0').slice(0, 6);
-    return `TQBU ${hex}`;
+    return `RSBU ${hex}`;
   }
   const num = String((abs % 899999) + 100000);
   const digit = checkDigit ?? (abs % 9) + 1;
@@ -737,7 +737,7 @@ function normalizeProjectList(list: unknown[], fallback: Project[]): Project[] {
       status: normalizeProjectStatus(item.status),
       color: normalizeContainerColor(item.color, fallbackPalette[i % fallbackPalette.length]),
       featuredInHero: featured,
-      containerCode: String(item.containerCode || generateIsoContainerCode(i % 2 === 0 ? 'TQDU' : 'TQGU', id)),
+      containerCode: String(item.containerCode || generateIsoContainerCode(i % 2 === 0 ? 'RSDU' : 'RSGU', id)),
       shortDesc: String(item.shortDesc || ''),
       description: String(item.description || item.shortDesc || ''),
       features,
@@ -777,7 +777,7 @@ function normalizeBlogList(list: unknown[], fallback: BlogPostItem[]): BlogPostI
       pinned: Boolean(item.pinned),
       coverImage: item.coverImage ? String(item.coverImage) : undefined,
       coverFrame: normalizeImageFrame(item.coverFrame),
-      containerCode: item.containerCode ? String(item.containerCode) : generateIsoContainerCode('TQBU', slug),
+      containerCode: item.containerCode ? String(item.containerCode) : generateIsoContainerCode('RSBU', slug),
       projectRepo: item.projectRepo ? String(item.projectRepo) : undefined,
       content: String(item.content || ''),
       source: item.source === 'repo' ? 'repo' : 'cms',
