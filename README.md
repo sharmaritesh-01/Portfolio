@@ -52,4 +52,4 @@ The original admin/CMS implementation is retained. Supabase-backed login and pub
 
 ## License and attribution
 
-The adapted source is distributed under the original MIT license. See [LICENSE](./LICENSE) for the full notice and copyright attribution to Nguyễn Thanh Quân.
+The adapted source is distributed under the original MIT license. The original copyright notice is retained in [LICENSE](./LICENSE).
