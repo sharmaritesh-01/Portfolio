@@ -8,7 +8,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
 ---
 
 <BaseLayout
-  title="Control Station — Admin | thanhquan.dev"
+  title="Control Station — Admin | Ritesh Sharma Portfolio"
   description="Portfolio and blog content management studio."
   canonicalPath="/admin/"
   noindex={true}
@@ -76,7 +76,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
             <form id="login-password-form" style="display: flex; flex-direction: column; gap: 14px">
               <div class="field">
                 <label for="login-email">Email</label>
-                <input id="login-email" class="inp" type="email" required autocomplete="email" placeholder="you@thanhquan.dev" />
+                <input id="login-email" class="inp" type="email" required autocomplete="email" placeholder="you@example.com" />
               </div>
               <div class="field">
                 <div style="display: flex; justify-content: space-between; align-items: baseline">
@@ -136,7 +136,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
             <BrandMark size={28} variant="favicon" />
             <span class="stencil" style="font-size: 21px; font-weight: 800; color: #FFFFFF; line-height: 1">Thanh Quân</span>
           </div>
-          <span style="font-size: 13px; color: #9AA5AD">Control Station · thanhquan.dev</span>
+          <span style="font-size: 13px; color: #9AA5AD">Control Station · Ritesh Sharma</span>
           <span id="studio-mode-pill" class="pill draft" style="align-self: flex-start; margin-top: 6px; font-size: 12px; height: 24px">Local Draft</span>
         </div>
 
@@ -1045,7 +1045,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
       const blob = new Blob([JSON.stringify(stateData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `thanhquan-portfolio-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `ritesh-sharma-portfolio-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
       showToast('Exported JSON snapshot');
@@ -3251,7 +3251,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
 
               <div class="grid2">
                 <div class="field"><label for="p-web">Website URL</label><input id="p-web" class="inp" value="${esc(pj.websiteUrl || '')}" placeholder="https://..." /><span class="hint">Leave blank to omit Website button.</span></div>
-                <div class="field"><label for="p-gh">GitHub URL</label><input id="p-gh" class="inp" value="${esc(pj.link || '')}" placeholder="https://github.com/QuanBlue/..." /></div>
+                <div class="field"><label for="p-gh">GitHub URL</label><input id="p-gh" class="inp" value="${esc(pj.link || '')}" placeholder="https://github.com/sharmaritesh-01/..." /></div>
                 <div class="field" style="grid-column: 1 / -1"><label for="p-yt">Demo video URL (YouTube / Vimeo / Loom / MP4)</label><input id="p-yt" class="inp" value="${esc(pj.videoUrl || '')}" placeholder="https://youtube.com/watch?v=..." /></div>
               </div>
 
@@ -3905,11 +3905,11 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
               <div class="field">
                 <label for="b-slug">Slug</label>
                 <input id="b-slug" class="inp mono" value="${esc(post.slug)}" />
-                <span class="hint" id="b-slug-hint">thanhquan.dev/blog/${esc(post.slug)}</span>
+                <span class="hint" id="b-slug-hint">sharmaritesh-01.github.io/portfolio/blog/${esc(post.slug)}</span>
               </div>
               <div class="field">
                 <label for="b-repo">Repository URL (optional)</label>
-                <input id="b-repo" class="inp" value="${esc(post.projectRepo || '')}" placeholder="https://github.com/QuanBlue/..." />
+                <input id="b-repo" class="inp" value="${esc(post.projectRepo || '')}" placeholder="https://github.com/sharmaritesh-01/..." />
               </div>
             </div>
           </div>
@@ -4030,7 +4030,7 @@ const repoBlogPosts = await getStaticRepoBlogPosts(false);
       post.slug = next;
       editingPostSlug = next;
       const hint = document.getElementById('b-slug-hint');
-      if (hint) hint.textContent = `thanhquan.dev/blog/${next}`;
+      if (hint) hint.textContent = `sharmaritesh-01.github.io/portfolio/blog/${next}`;
       if (bpReaderLink) {
         bpReaderLink.href = safeHref(
           repoSet.has(next) ? `/blog/${encodeURIComponent(next)}/` : `/blog/view?slug=${encodeURIComponent(next)}`,
