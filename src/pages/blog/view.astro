@@ -23,7 +23,7 @@ import { portfolioData } from '../../data/portfolio';
       </span>
     </div>
 
-    <SiteHeader currentPath="/blog" brandName="Thanh Quân" compactTopOffset={true} />
+    <SiteHeader currentPath="/blog" brandName="Ritesh Sharma" compactTopOffset={true} />
 
     <main id="main-content">
       <article class="post-article">
@@ -75,14 +75,14 @@ import { portfolioData } from '../../data/portfolio';
           <div class="prose" id="view-prose" style="margin-top: 24px"></div>
 
           <div class="arrive" style="margin-top: 32px">
-            <div class="arrive-avatar" id="view-arrive-avatar">TQ</div>
+            <div class="arrive-avatar" id="view-arrive-avatar">RS</div>
             <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
               <span class="arrive-kicker">
                 Docked — thanks for reading to the end
               </span>
               <span style="font-weight: 700" id="view-arrive-name">{portfolioData.identity.name}</span>
               <span class="arrive-role" id="view-arrive-role">
-                {portfolioData.identity.role}, writing about Kubernetes, Jenkins, and automation.
+                {portfolioData.identity.role}, working with AWS infrastructure, CI/CD, monitoring, and automation.
               </span>
             </div>
           </div>
@@ -132,7 +132,7 @@ import { portfolioData } from '../../data/portfolio';
 
     document.title = `${post.title} — Blog`;
     const topic = resolveTopicMeta(post.category);
-    const code = post.containerCode || generateIsoContainerCode('TQBU', post.slug);
+    const code = post.containerCode || generateIsoContainerCode('RSBU', post.slug);
 
     const setText = (id: string, val: string) => {
       const el = document.getElementById(id);
@@ -146,7 +146,7 @@ import { portfolioData } from '../../data/portfolio';
     setText('view-read', formatReadingTimeLabel(post.content));
     setText('view-author', data.identity.name);
     setText('view-arrive-name', data.identity.name);
-    setText('view-arrive-role', `${data.identity.role}, writing about Kubernetes, Jenkins, and automation.`);
+    setText('view-arrive-role', `${data.identity.role}, working with AWS infrastructure, CI/CD, monitoring, and automation.`);
 
     const topicEl = document.getElementById('view-topic');
     if (topicEl) {
