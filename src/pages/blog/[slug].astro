@@ -58,11 +58,11 @@ const jsonLd = [
     description: post.description,
     datePublished: post.pubDate,
     dateModified: post.updatedDate || post.pubDate,
-    mainEntityOfPage: `https://thanhquan.dev/blog/${post.slug}/`,
+    mainEntityOfPage: `https://sharmaritesh-01.github.io/portfolio/blog/${post.slug}/`,
     author: {
       '@type': 'Person',
       name: data.identity.name,
-      url: 'https://thanhquan.dev',
+      url: 'https://sharmaritesh-01.github.io/portfolio',
     },
     publisher: {
       '@type': 'Person',
@@ -74,9 +74,9 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://thanhquan.dev/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://thanhquan.dev/blog/' },
-      { '@type': 'ListItem', position: 3, name: post.title, item: `https://thanhquan.dev/blog/${post.slug}/` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sharmaritesh-01.github.io/portfolio/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://sharmaritesh-01.github.io/portfolio/blog/' },
+      { '@type': 'ListItem', position: 3, name: post.title, item: `https://sharmaritesh-01.github.io/portfolio/blog/${post.slug}/` },
     ],
   },
 ];
