@@ -337,7 +337,7 @@ export function computeVoyageProgress(rectTop: number, rectHeight: number, viewp
   return Math.max(0, Math.min(1, raw));
 }
 
-export function renderVoyageMap(experience: ExperienceItem[], shipName = 'MV THANHQUAN'): string {
+export function renderVoyageMap(experience: ExperienceItem[], shipName = 'MV RITESH SHARMA'): string {
   const ordered = sortExperienceForVoyage(experience);
   const sailed = ordered.filter((e) => e.portStatus !== 'planned');
   const planned = ordered.filter((e) => e.portStatus === 'planned');
@@ -557,7 +557,7 @@ export function renderVoyageMap(experience: ExperienceItem[], shipName = 'MV THA
               <span class="ctr" style="background-color: #24527A"></span>
             </div>
           </div>
-          <div class="hull"><span class="name">${esc(shipName || 'MV THANHQUAN')}</span></div>
+          <div class="hull"><span class="name">${esc(shipName || 'MV RITESH SHARMA')}</span></div>
           <div class="wake"></div>
         </div>
       </div>
