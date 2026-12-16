@@ -1169,7 +1169,7 @@ const jsonLd = [
   let celestialShiftTimer: number | null = null;
   let voyageOrbitDeg = document.documentElement.getAttribute('data-theme') === 'dark' ? 180 : 0;
 
-  window.addEventListener('tq:theme-change', () => {
+  window.addEventListener('rs:theme-change', () => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if ((Math.round(voyageOrbitDeg / 180) % 2 === 1) !== isDark) {
       voyageOrbitDeg += 180;
