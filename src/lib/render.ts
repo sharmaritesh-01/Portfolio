@@ -187,7 +187,7 @@ export function renderHeroContainerStack(projects: Project[]): string {
 
   const renderProjBox = (p: Project, widthClass: string, delay: string, hasDoors = false) => {
     const pal = CONTAINER_PALETTE[p.color] || CONTAINER_PALETTE.navy;
-    const code = p.containerCode || generateIsoContainerCode('TQDU', p.id);
+    const code = p.containerCode || generateIsoContainerCode('RSDU', p.id);
     const doorsHtml = hasDoors ? '<span class="doors" aria-hidden="true"></span>' : '';
     return `
       <a class="box ${widthClass}" href="#p-${esc(p.id)}" data-open-project="${esc(p.id)}" style="--c: ${pal.bg}; color: ${pal.ink}; animation-delay: ${delay}">
@@ -964,7 +964,7 @@ export function renderProjectCards(projects: Project[]): string {
     .map((p, idx) => {
       const pal = CONTAINER_PALETTE[p.color] || CONTAINER_PALETTE.navy;
       const delay = (idx * 0.12).toFixed(2) + 's';
-      const code = p.containerCode || generateIsoContainerCode('TQDU', p.id);
+      const code = p.containerCode || generateIsoContainerCode('RSDU', p.id);
       const { tone } = getProjectStatusMeta(p.status);
       const tagsHtml = (p.tags || []).map((t) => `<span class="proj-tag">${esc(t)}</span>`).join('');
       const iconSrc = safeMediaSrc(p.icon);
@@ -1036,7 +1036,7 @@ export type ModalRevealFx = 'project-hatch' | 'container-doors';
 
 export function renderProjectModalContent(p: Project, fx: ModalRevealFx = 'project-hatch'): string {
   const pal = CONTAINER_PALETTE[p.color] || CONTAINER_PALETTE.navy;
-  const code = p.containerCode || generateIsoContainerCode('TQDU', p.id);
+  const code = p.containerCode || generateIsoContainerCode('RSDU', p.id);
   const { color: statusColor } = getProjectStatusMeta(p.status);
   const iconSrc = safeMediaSrc(p.icon);
   const iconStyle = getImageFrameStyle(p.iconFrame, 'contain');
