@@ -46,7 +46,7 @@ export function safeHref(url: unknown, fallback = ''): string {
     }
     return fallback;
   } catch {
-    // Allow bare hostnames entered in Admin without scheme (e.g. wikihub.thanhquan.dev)
+    // Allow bare hostnames entered in Admin without scheme (e.g. example.com)
     if (
       !/^[a-z][a-z0-9+.-]*:/i.test(u) &&
       /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d{1,5})?(?:[/?#][^\s]*)?$/i.test(u)
