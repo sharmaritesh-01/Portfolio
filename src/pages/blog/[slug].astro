@@ -32,7 +32,7 @@ export async function getStaticPaths() {
 
 const { post, nextPost, data } = Astro.props;
 const topic = resolveTopicMeta(post.category);
-const containerCode = post.containerCode || generateIsoContainerCode('TQBU', post.slug);
+const containerCode = post.containerCode || generateIsoContainerCode('RSBU', post.slug);
 const dateFormatted = formatDisplayDate(post.pubDate);
 const readLabel = formatReadingTimeLabel(post.content);
 const proseHtml = renderMarkdown(post.content);
@@ -47,7 +47,7 @@ const authorInitials = data.identity.name
 const coverSrc = safeMediaSrc(post.coverImage);
 const coverStyle = getImageFrameStyle(post.coverFrame, 'cover');
 const nextMeta = nextPost ? resolveTopicMeta(nextPost.category) : null;
-const nextCode = nextPost ? nextPost.containerCode || generateIsoContainerCode('TQBU', nextPost.slug) : '';
+const nextCode = nextPost ? nextPost.containerCode || generateIsoContainerCode('RSBU', nextPost.slug) : '';
 const repoHref = safeHref(post.projectRepo);
 
 const jsonLd = [
@@ -103,7 +103,7 @@ const jsonLd = [
       </span>
     </div>
 
-    <SiteHeader currentPath={`/blog/${post.slug}`} brandName="Thanh Quân" compactTopOffset={true} />
+    <SiteHeader currentPath={`/blog/${post.slug}`} brandName="Ritesh Sharma" compactTopOffset={true} />
 
     <main id="main-content">
       <article class="post-article">
@@ -175,7 +175,7 @@ const jsonLd = [
             </span>
             <span style="font-weight: 700">{data.identity.name}</span>
             <span class="arrive-role">
-              {data.identity.role}, writing about Kubernetes, Jenkins, and automation.
+              {data.identity.role}, working with AWS infrastructure, CI/CD, monitoring, and automation.
             </span>
           </div>
         </div>
@@ -263,7 +263,7 @@ const jsonLd = [
         ? `<div class="post-cover-frame"><img src="${esc(liveCover)}" alt="${esc(override.title)}" style="${esc(getImageFrameStyle(override.coverFrame, 'cover'))}" /></div>`
         : '';
     }
-    if (codeEl) codeEl.textContent = override.containerCode || generateIsoContainerCode('TQBU', override.slug);
+    if (codeEl) codeEl.textContent = override.containerCode || generateIsoContainerCode('RSBU', override.slug);
     if (topicEl) {
       topicEl.innerHTML = `<span style="width: 12px; height: 12px; background: ${topic.color}; display: inline-block;"></span>${esc(topic.label)}`;
     }
