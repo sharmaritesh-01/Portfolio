@@ -16,7 +16,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
   name: `${data.identity.name} — Engineering Blog`,
-  description: 'Field notes on Kubernetes, Jenkins CI/CD pipelines, automation tooling, and observability.',
+  description: 'Practical notes on AWS infrastructure, CI/CD, monitoring, automation, and reliable operations.',
   url: 'https://sharmaritesh-01.github.io/portfolio/blog/',
   author: {
     '@type': 'Person',
@@ -27,17 +27,17 @@ const jsonLd = {
 
 <BaseLayout
   title={`Blog — ${data.identity.name}`}
-  description="Field notes on Kubernetes, Jenkins CI/CD pipelines, automation tools, and infrastructure observability. Each post is a container in the yard, painted by topic."
+  description="Practical notes on AWS infrastructure, CI/CD, monitoring, automation, and reliable operations."
   canonicalPath="/blog/"
   jsonLd={jsonLd}
 >
-  <SiteHeader currentPath="/blog" brandName="Thanh Quân" />
+  <SiteHeader currentPath="/blog" brandName="Ritesh Sharma" />
 
   <main id="main-content">
     <section class="blog-hero">
       <h1 class="stencil blog-h1">Blog</h1>
       <p class="blog-lead">
-        Field notes on Kubernetes, Jenkins pipelines, and the small tools I build to eliminate manual work. Each post is a container in the yard, painted by topic.
+        Practical notes on AWS infrastructure, CI/CD, monitoring, automation, and reliable operations. Each post shares lessons from building and maintaining DevOps environments.
       </p>
       <div
         role="group"
