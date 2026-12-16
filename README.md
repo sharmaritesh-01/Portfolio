@@ -8,7 +8,7 @@ This site adapts the MIT-licensed **Container Yard Portfolio** by [QuanBlue](htt
 
 ## About
 
-I am a DevOps Engineer at Techybex Pvt. Ltd., supporting production and QA environments across four client projects and 28 servers. My work includes AWS infrastructure, Jenkins CI/CD, Docker, Prometheus/Grafana monitoring, incident response, backup and recovery, and cost optimization.
+I am a DevOps Engineer at Techybex Pvt. Ltd., supporting production and QA environments. My work includes AWS infrastructure, Jenkins CI/CD, Docker, Prometheus/Grafana monitoring, incident response, backup and recovery, and cost optimization.
 
 ## Featured work
 
