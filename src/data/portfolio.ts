@@ -457,7 +457,7 @@ export const defaultPortfolioData: PortfolioData = {
     heroTagline: 'DevOps Engineer managing production and QA infrastructure across four client projects and 28 servers. Focused on reliable AWS operations, Jenkins automation, containerized deployments, monitoring, and incident response.',
     bio: 'I work as a DevOps Engineer at Techybex Pvt. Ltd., supporting production and QA environments across multiple client projects. My day-to-day work includes AWS infrastructure, Linux and Windows servers, CI/CD pipelines, Docker operations, monitoring, backup and recovery, and troubleshooting production issues.\\n\\nI have built Jenkins pipelines to reduce manual deployment effort, migrated a production Neo4j database to a dedicated Docker Compose host with data validation, deployed multi-tier QA environments, and implemented monitoring with Prometheus, Grafana, Nagios and CloudWatch. I also work on AWS cost optimization, endpoint patch management, and infrastructure automation.\\n\\nI enjoy learning by building practical projects and documenting the decisions, commands, and operational steps behind them.',
     contactIntro: 'For DevOps, cloud infrastructure, automation, or engineering opportunities, feel free to get in touch.',
-    resumeUrl: '/portfolio/resume/Ritesh_Sharma_DevOps.pdf', resumeLabel: 'Download Resume',
+    resumeUrl: 'https://github.com/sharmaritesh-01/portfolio/raw/refs/heads/main/resume/Ritesh_Sharma_DevOps.pdf', resumeLabel: 'Download Resume',
     github: { handle: '@sharmaritesh-01', url: 'https://github.com/sharmaritesh-01' },
     linkedin: { handle: 'ritesh-sharma-b1449b23a', url: 'https://linkedin.com/in/ritesh-sharma-b1449b23a' },
   },
