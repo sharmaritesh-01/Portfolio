@@ -78,7 +78,7 @@ export function mergeHybridBlogPosts(
     map.set(p.slug, {
       ...p,
       source: 'repo',
-      containerCode: p.containerCode || generateIsoContainerCode('TQBU', p.slug),
+      containerCode: p.containerCode || generateIsoContainerCode('RSBU', p.slug),
     });
   }
   if (Array.isArray(cmsPosts)) {
@@ -87,7 +87,7 @@ export function mergeHybridBlogPosts(
       map.set(p.slug, {
         ...p,
         source: p.source === 'repo' ? 'repo' : 'cms',
-        containerCode: p.containerCode || generateIsoContainerCode('TQBU', p.slug),
+        containerCode: p.containerCode || generateIsoContainerCode('RSBU', p.slug),
       });
     }
   }
