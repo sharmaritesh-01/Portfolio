@@ -17,7 +17,7 @@ export async function getStaticRepoBlogPosts(includeDrafts = false): Promise<Blo
       draft: Boolean(entry.data.draft),
       pinned: Boolean(entry.data.pinned),
       coverImage: entry.data.coverImage,
-      containerCode: generateIsoContainerCode('TQBU', slug),
+      containerCode: generateIsoContainerCode('RSBU', slug),
       projectRepo: entry.data.projectRepo,
       content: entry.body || '',
       source: 'repo',
